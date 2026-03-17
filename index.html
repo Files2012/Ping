@@ -1,5 +1,3 @@
-Fix p2pnya
-
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
@@ -8,36 +6,21 @@ Fix p2pnya
 <title>Ping. — Chat Tanpa Nomor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-/* ══ TOKENS ══ */
 :root{
   --a:#FF7A1A;--alt:#FF9A4A;
   --adim:rgba(255,122,26,.18);--aglow:rgba(255,122,26,.4);
   --bg:#0A0A0A;--bg2:#141414;--bg3:#1E1E1E;
   --bd:rgba(255,255,255,.08);--tx:#fff;--txd:#888;
-  --r:22px;--sw:280px;
 }
 [data-theme="light"]{--bg:#F0F0F0;--bg2:#E0E0E0;--bg3:#D0D0D0;--bd:rgba(0,0,0,.09);--tx:#111;--txd:#666;}
-[data-theme="amoled"]{--bg:#000;--bg2:#080808;--bg3:#101010;}
-[data-theme="midnight"]{--a:#C850FF;--alt:#D980FF;--adim:rgba(200,80,255,.18);--aglow:rgba(200,80,255,.4);--bg:#0D0A1A;--bg2:#160F2A;--bg3:#1E1535;}
 
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
-body{font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg);overflow-x:hidden;transition:background .3s,color .3s;}
-.hide{display:none!important;}
+body{font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg);overflow-x:hidden;}
 
-/* ════════════════════════════════════
-   LANDING PAGE
-════════════════════════════════════ */
-#landingPage{
-  min-height:100dvh;
-  display:flex;flex-direction:column;
-  overflow-y:auto;overflow-x:hidden;
-  position:relative;
-}
-/* bg mesh */
-#landingPage::before{
+/* BG MESH */
+body::before{
   content:'';
   position:fixed;top:0;left:0;right:0;height:100dvh;
   background:
@@ -48,1436 +31,245 @@ body{font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg);overf
 }
 
 /* NAV */
-.lp-nav{
+nav{
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;justify-content:space-between;
   padding:18px 24px 16px;
   background:rgba(10,10,10,.8);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--bd);
 }
-.lp-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;cursor:default;}
-.lp-logo span{color:var(--a);}
-.lp-nav-btns{display:flex;gap:10px;}
-.lp-login-btn,.lp-signup-btn{
+.logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;}
+.logo span{color:var(--a);}
+.nav-btns{display:flex;gap:10px;}
+.btn-outline,.btn-fill{
   font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
   padding:8px 18px;border-radius:50px;cursor:pointer;transition:all .2s;
+  text-decoration:none;display:inline-flex;align-items:center;
 }
-.lp-login-btn{background:none;border:1.5px solid var(--bd);color:var(--txd);}
-.lp-login-btn:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
-.lp-signup-btn{background:var(--a);border:1.5px solid var(--a);color:#fff;}
-.lp-signup-btn:hover{background:var(--alt);border-color:var(--alt);transform:translateY(-1px);box-shadow:0 4px 20px var(--aglow);}
+.btn-outline{background:none;border:1.5px solid var(--bd);color:var(--txd);}
+.btn-outline:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
+.btn-fill{background:var(--a);border:1.5px solid var(--a);color:#fff;}
+.btn-fill:hover{background:var(--alt);transform:translateY(-1px);box-shadow:0 4px 20px var(--aglow);}
+
+/* SECTIONS */
+section{position:relative;z-index:1;}
 
 /* HERO */
-.lp-hero{
-  position:relative;z-index:1;
+.hero{
   padding:80px 24px 60px;
   text-align:center;max-width:620px;margin:0 auto;
 }
-.lp-hero-tag{
+.hero-tag{
   display:inline-flex;align-items:center;gap:8px;
   background:var(--adim);border:1px solid var(--aglow);border-radius:50px;
-  padding:6px 16px;font-size:11px;color:var(--a);font-weight:600;letter-spacing:.5px;
-  text-transform:uppercase;margin-bottom:28px;
+  padding:6px 16px;font-size:11px;color:var(--a);font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:28px;
 }
-.lp-hero-tag-dot{width:7px;height:7px;border-radius:50%;background:var(--a);animation:pulse 1.5s infinite;}
+.tag-dot{width:7px;height:7px;border-radius:50%;background:var(--a);animation:pulse 1.5s infinite;}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
-.lp-title{
-  font-family:'Syne',sans-serif;font-size:clamp(48px,12vw,80px);
-  font-weight:900;line-height:.95;letter-spacing:-3px;margin-bottom:8px;
+
+h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(52px,13vw,88px);
+  font-weight:900;line-height:.9;letter-spacing:-4px;
+  margin-bottom:10px;
 }
-.lp-title span{color:var(--a);}
-.lp-subtitle{
+h1 span{color:var(--a);}
+.subtitle{
   font-size:clamp(14px,3.5vw,18px);color:var(--txd);
-  line-height:1.65;margin-bottom:36px;font-weight:300;
+  line-height:1.65;margin-bottom:38px;font-weight:300;
 }
-.lp-subtitle b{color:var(--tx);font-weight:600;}
-.lp-hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
-.lp-cta-main{
+.subtitle b{color:var(--tx);font-weight:600;}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.cta-main{
   background:var(--a);color:#fff;border:none;border-radius:50px;
-  padding:14px 32px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;
+  padding:15px 36px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;
   cursor:pointer;transition:all .2s;box-shadow:0 6px 28px var(--aglow);
+  text-decoration:none;display:inline-flex;align-items:center;
 }
-.lp-cta-main:hover{background:var(--alt);transform:translateY(-2px);box-shadow:0 10px 36px var(--aglow);}
-.lp-cta-sec{
+.cta-main:hover{background:var(--alt);transform:translateY(-2px);box-shadow:0 10px 36px var(--aglow);}
+.cta-sec{
   background:none;color:var(--tx);border:1.5px solid var(--bd);border-radius:50px;
-  padding:14px 32px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
-  cursor:pointer;transition:all .2s;
+  padding:15px 36px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;
 }
-.lp-cta-sec:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
+.cta-sec:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
 
 /* MOCKUP */
-.lp-mockup-wrap{
-  position:relative;z-index:1;
-  margin:0 auto 60px;padding:0 24px;
-  max-width:380px;
-}
-.lp-mockup{
+.mockup-wrap{position:relative;z-index:1;margin:0 auto 70px;padding:0 24px;max-width:380px;}
+.mockup{
   background:var(--bg2);border:1px solid var(--bd);border-radius:28px;
-  overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 60px var(--aglow);
+  overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.65),0 0 70px var(--aglow);
 }
 .mk-bar{padding:14px 16px;background:var(--bg3);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);}
-.mk-dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:pulse 1.5s infinite;}
-.mk-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;}
-.mk-title span{color:var(--a);}
-.mk-msgs{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:140px;}
-.mk-msg{display:flex;flex-direction:column;gap:3px;max-width:75%;}
-.mk-msg.r{align-self:flex-end;align-items:flex-end;}
-.mk-msg.l{align-self:flex-start;align-items:flex-start;}
+.mk-online{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:pulse 1.5s infinite;}
+.mk-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;}
+.mk-name span{color:var(--a);}
+.mk-msgs{padding:16px;display:flex;flex-direction:column;gap:8px;}
+.mk-row{display:flex;flex-direction:column;gap:3px;max-width:78%;}
+.mk-row.r{align-self:flex-end;align-items:flex-end;}
+.mk-row.l{align-self:flex-start;align-items:flex-start;}
 .mk-bbl{padding:9px 14px;border-radius:16px;font-size:12px;line-height:1.5;}
-.mk-msg.r .mk-bbl{background:var(--a);color:#fff;border-bottom-right-radius:3px;}
-.mk-msg.l .mk-bbl{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-bottom-left-radius:3px;}
-.mk-time{font-size:9px;color:var(--txd);}
-.mk-in{padding:10px 14px;display:flex;gap:8px;align-items:center;background:var(--bg3);border-top:1px solid var(--bd);}
-.mk-in-box{flex:1;background:var(--bg);border-radius:50px;padding:8px 14px;font-size:11px;color:var(--txd);}
-.mk-snd{width:32px;height:32px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.mk-row.r .mk-bbl{background:var(--a);color:#fff;border-bottom-right-radius:3px;}
+.mk-row.l .mk-bbl{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-bottom-left-radius:3px;}
+.mk-t{font-size:9px;color:var(--txd);}
+.mk-input{padding:10px 14px;display:flex;gap:8px;align-items:center;background:var(--bg3);border-top:1px solid var(--bd);}
+.mk-field{flex:1;background:var(--bg);border-radius:50px;padding:8px 14px;font-size:11px;color:var(--txd);}
+.mk-send{width:32px;height:32px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
 
 /* FEATURES */
-.lp-features{
-  position:relative;z-index:1;
-  padding:0 24px 70px;max-width:900px;margin:0 auto;
-}
-.lp-section-title{
-  font-family:'Syne',sans-serif;font-size:clamp(26px,6vw,38px);
-  font-weight:800;text-align:center;margin-bottom:8px;
-  letter-spacing:-1px;
-}
-.lp-section-sub{text-align:center;color:var(--txd);font-size:14px;margin-bottom:40px;}
+.features{padding:0 24px 70px;max-width:900px;margin:0 auto;}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(26px,6vw,38px);font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:-1px;}
+.sec-sub{text-align:center;color:var(--txd);font-size:14px;margin-bottom:40px;}
 .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
-.feat-card{
-  background:var(--bg2);border:1px solid var(--bd);border-radius:20px;
-  padding:22px 20px;transition:border-color .2s,transform .2s;
-}
+.feat-card{background:var(--bg2);border:1px solid var(--bd);border-radius:20px;padding:22px 20px;transition:border-color .2s,transform .2s;}
 .feat-card:hover{border-color:var(--aglow);transform:translateY(-3px);}
 .feat-icon{font-size:28px;margin-bottom:12px;}
 .feat-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px;}
 .feat-desc{font-size:12px;color:var(--txd);line-height:1.65;}
 
 /* STEPS */
-.lp-steps{
-  position:relative;z-index:1;
-  padding:0 24px 80px;max-width:700px;margin:0 auto;
-}
+.steps{padding:0 24px 80px;max-width:700px;margin:0 auto;}
 .step-list{display:flex;flex-direction:column;gap:4px;}
-.step-item{
-  display:flex;align-items:flex-start;gap:16px;padding:18px 20px;
-  background:var(--bg2);border:1px solid var(--bd);border-radius:16px;
-}
-.step-num{
-  width:32px;height:32px;border-radius:10px;background:var(--adim);
-  border:1px solid var(--aglow);display:flex;align-items:center;justify-content:center;
-  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a);flex-shrink:0;
-}
+.step-item{display:flex;align-items:flex-start;gap:16px;padding:18px 20px;background:var(--bg2);border:1px solid var(--bd);border-radius:16px;}
+.step-n{width:32px;height:32px;border-radius:10px;background:var(--adim);border:1px solid var(--aglow);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a);flex-shrink:0;}
 .step-tx{flex:1;}
-.step-title{font-size:14px;font-weight:600;margin-bottom:3px;}
-.step-desc{font-size:12px;color:var(--txd);}
+.step-ti{font-size:14px;font-weight:600;margin-bottom:3px;}
+.step-de{font-size:12px;color:var(--txd);}
+
+/* CTA SECTION */
+.cta-section{padding:0 24px 70px;text-align:center;}
+.cta-big{
+  max-width:500px;margin:0 auto;
+  background:var(--bg2);border:1px solid var(--bd);border-radius:28px;
+  padding:40px 32px;
+}
+.cta-big-title{font-family:'Syne',sans-serif;font-size:32px;font-weight:900;margin-bottom:10px;letter-spacing:-1px;}
+.cta-big-title span{color:var(--a);}
+.cta-big-sub{font-size:14px;color:var(--txd);margin-bottom:28px;}
 
 /* FOOTER */
-.lp-footer{
+footer{
   position:relative;z-index:1;
   padding:24px;text-align:center;
   border-top:1px solid var(--bd);color:var(--txd);font-size:12px;
+  display:flex;flex-direction:column;gap:6px;align-items:center;
 }
+.footer-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:900;margin-bottom:4px;}
+.footer-logo span{color:var(--a);}
 
-/* ════════════════════════════════════
-   AUTH OVERLAY
-════════════════════════════════════ */
-.auth-overlay{
-  position:fixed;inset:0;
-  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
-  z-index:2000;display:flex;align-items:center;justify-content:center;
-  padding:20px;animation:fIn .2s;
-}
-@keyframes fIn{from{opacity:0}to{opacity:1}}
-.auth-box{
-  background:var(--bg2);border:1px solid var(--bd);border-radius:28px;
-  width:100%;max-width:360px;overflow:hidden;
-  animation:sUp .25s ease-out;
-  max-height:92dvh;overflow-y:auto;
-}
-@keyframes sUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-
-.auth-tabs{display:flex;border-bottom:1px solid var(--bd);}
-.auth-tab{
-  flex:1;padding:16px;text-align:center;font-size:13px;font-weight:600;
-  color:var(--txd);cursor:pointer;transition:color .2s;border-bottom:2px solid transparent;
-  font-family:'DM Sans',sans-serif;background:none;border-top:none;border-left:none;border-right:none;
-}
-.auth-tab.on{color:var(--a);border-bottom-color:var(--a);}
-
-.auth-body{padding:24px 22px;}
-.auth-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;margin-bottom:4px;}
-.auth-logo span{color:var(--a);}
-.auth-sub{font-size:12px;color:var(--txd);margin-bottom:22px;}
-
-.auth-lbl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;font-weight:600;}
-.auth-in{
-  width:100%;background:var(--bg3);border:1.5px solid var(--bd);border-radius:12px;
-  padding:12px 16px;font-size:13px;color:var(--tx);font-family:'DM Sans',sans-serif;
-  outline:none;transition:border-color .2s;margin-bottom:14px;
-}
-.auth-in:focus{border-color:var(--a);}
-.auth-in::placeholder{color:#444;}
-
-/* avatar picker */
-.auth-av-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.auth-av{
-  width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:22px;cursor:pointer;border:2px solid transparent;
-  background:var(--bg3);transition:border-color .2s,transform .15s;
-}
-.auth-av:hover{transform:scale(1.1);}
-.auth-av.sel{border-color:var(--a);}
-
-/* remember me */
-.auth-remember{
-  display:flex;align-items:center;gap:10px;margin-bottom:18px;cursor:pointer;
-  padding:11px 14px;background:var(--bg3);border-radius:12px;
-  border:1.5px solid var(--bd);transition:border-color .2s;
-}
-.auth-remember:hover{border-color:var(--a);}
-.auth-remember input[type=checkbox]{
-  width:16px;height:16px;accent-color:var(--a);cursor:pointer;flex-shrink:0;
-}
-.auth-remember-tx{flex:1;}
-.auth-rem-title{font-size:13px;font-weight:600;}
-.auth-rem-sub{font-size:10px;color:var(--txd);margin-top:1px;}
-
-.auth-err{
-  background:rgba(255,60,60,.12);border:1px solid rgba(255,60,60,.3);
-  border-radius:10px;padding:10px 14px;font-size:12px;color:#ff8888;
-  margin-bottom:14px;display:none;
-}
-.auth-err.show{display:block;}
-
-.auth-btn{
-  width:100%;background:var(--a);color:#fff;border:none;border-radius:12px;
-  padding:14px;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;
-  cursor:pointer;transition:all .2s;box-shadow:0 4px 18px var(--aglow);
-  margin-bottom:10px;
-}
-.auth-btn:hover{background:var(--alt);}
-.auth-btn.secondary{background:rgba(255,255,255,.05);color:var(--txd);box-shadow:none;}
-.auth-btn.secondary:hover{background:var(--bg3);color:var(--tx);}
-
-.auth-switch{text-align:center;font-size:12px;color:var(--txd);}
-.auth-switch span{color:var(--a);cursor:pointer;font-weight:600;}
-.auth-switch span:hover{text-decoration:underline;}
-
-/* ════════════════════════════════════
-   APP (same as before, hidden until logged in)
-════════════════════════════════════ */
-#appWrapper{
-  height:100dvh;display:flex;flex-direction:column;overflow:hidden;
-}
-
-/* SIDEBAR */
-.sb-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:900;opacity:0;pointer-events:none;transition:opacity .3s;}
-.sb-ov.open{opacity:1;pointer-events:all;}
-.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--bg2);border-right:1px solid var(--bd);z-index:950;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .32s cubic-bezier(.4,0,.2,1);}
-.sidebar.open{transform:translateX(0);}
-.sb-head{padding:20px 18px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-shrink:0;}
-.sb-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}.sb-logo span{color:var(--a);}
-.sb-x{margin-left:auto;background:none;border:none;color:var(--txd);font-size:20px;cursor:pointer;padding:4px 6px;border-radius:8px;transition:color .2s,background .2s;}
-.sb-x:hover{color:var(--tx);background:var(--bg3);}
-.sb-profile{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);}
-.sb-profile-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--adim);}
-.sb-profile-name{font-size:13px;font-weight:600;flex:1;}
-.sb-profile-status{font-size:10px;color:var(--txd);}
-.sb-logout{background:none;border:none;color:var(--txd);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:6px;transition:color .2s;flex-shrink:0;}
-.sb-logout:hover{color:#ff6b6b;}
-
-.sb-tabs{display:flex;gap:6px;padding:12px 12px 0;}
-.stab{flex:1;background:none;border:1.5px solid var(--bd);color:var(--txd);border-radius:12px;padding:9px 0;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;}
-.stab.on{background:var(--adim);border-color:var(--a);color:var(--a);}
-.sb-panels{flex:1;overflow:hidden;display:flex;flex-direction:column;}
-.sp{display:none;flex-direction:column;flex:1;min-height:0;}.sp.on{display:flex;}
-
-/* inbox */
-.inbox-wrap{display:flex;flex-direction:column;flex:1;min-height:0;}
-.inbox-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:3px;}
-.inbox-list::-webkit-scrollbar{width:3px;}
-.inbox-list::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
-.ib-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;color:var(--txd);font-size:12px;text-align:center;padding:20px;}
-.ib-empty-icon{font-size:34px;opacity:.4;}
-.ib-btns{padding:10px 10px 14px;flex-shrink:0;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;}
-.join-pub-btn{width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--alt));border:none;color:#fff;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;box-shadow:0 4px 16px var(--aglow);}
-.join-pub-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px var(--aglow);}
-.group-btn{width:100%;padding:11px;border-radius:14px;background:var(--bg3);border:1.5px solid var(--bd);color:var(--tx);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;}
-.group-btn:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
-
-.ci{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:14px;cursor:pointer;transition:background .18s;}
-.ci:hover{background:var(--bg3);}.ci.act{background:var(--adim);}
-.ci-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
-.ci-grp-av{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--adim);}
-.ci-info{flex:1;min-width:0;}
-.ci-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ci-prev{font-size:11px;color:var(--txd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
-.ci-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
-.ci-time{font-size:10px;color:var(--txd);}
-.ci-dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;}.ci-dot.off{background:#444;}
-
-/* settings */
-.sl{flex:1;overflow-y:auto;padding:10px;}
-.s-sec{margin-bottom:16px;}
-.s-lbl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.8px;padding:0 8px 7px;font-weight:600;}
-.srow{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:14px;cursor:pointer;transition:background .18s;background:none;border:none;color:var(--tx);font-family:'DM Sans',sans-serif;width:100%;text-align:left;}
-.srow:hover{background:var(--bg3);}
-.sr-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
-.sr-tx{flex:1;}.sr-ti{font-size:13px;font-weight:600;}.sr-su{font-size:10px;color:var(--txd);margin-top:1px;}
-.sr-ar{color:var(--txd);font-size:14px;}
-.sub{display:none;}.sub.on{display:block;}
-.back-btn{display:flex;align-items:center;gap:5px;background:none;border:none;color:var(--a);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;padding:10px 14px 4px;font-weight:600;}
-.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 6px 12px;}
-.tsw{border-radius:12px;padding:10px;border:2px solid transparent;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:4px;}
-.tsw.sel{border-color:var(--a);}
-.tsw-c{width:20px;height:20px;border-radius:50%;margin-bottom:2px;}.tsw-n{font-size:11px;font-weight:600;}.tsw-s{font-size:10px;color:var(--txd);}
-.pe{padding:14px 12px;display:flex;flex-direction:column;gap:12px;}
-.av-pick{display:flex;gap:8px;flex-wrap:wrap;}
-.av-o{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:2px solid transparent;transition:border-color .2s,transform .15s;}
-.av-o:hover{transform:scale(1.1);}.av-o.sel{border-color:var(--a);}
-.fi-lbl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
-.fi{background:var(--bg3);border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:border-color .2s;}
-.fi:focus{border-color:var(--a);}
-.save-btn{background:var(--a);border:none;border-radius:10px;color:#fff;padding:11px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;}
-.save-btn:hover{background:var(--alt);}
-.ab{padding:16px 14px;}.ab-logo{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;margin-bottom:4px;}.ab-logo span{color:var(--a);}
-.ab-ver{font-size:11px;color:var(--txd);margin-bottom:16px;}
-.ab-row{display:flex;justify-content:space-between;font-size:12px;padding:8px 0;border-bottom:1px solid var(--bd);}
-.ab-row:last-of-type{border:none;}.ab-val{color:var(--txd);}
-
-/* ── ABOUT LOGO EASTER EGG ── */
-.ab-logo-wrap{
-  display:inline-flex;align-items:center;gap:2px;
-  cursor:pointer;user-select:none;
-  padding:8px 12px 8px 8px;
-  border-radius:16px;
-  border:1.5px solid transparent;
-  transition:border-color .2s,background .2s,transform .15s;
-  margin-bottom:4px;
-  position:relative;
-}
-.ab-logo-wrap:hover{
-  border-color:var(--aglow);
-  background:var(--adim);
-  transform:scale(1.03);
-}
-.ab-logo-wrap:active{transform:scale(.97);}
-.ab-logo-text{
-  font-family:'Syne',sans-serif;font-size:38px;font-weight:900;
-  letter-spacing:-1px;color:var(--tx);
-}
-/* The dot — blinks orange↔white */
-.ab-logo-dot{
-  font-family:'Syne',sans-serif;font-size:38px;font-weight:900;
-  color:var(--a);
-  animation:dotBlink 1.4s ease-in-out infinite;
-}
-@keyframes dotBlink{
-  0%,100%{color:#FF7A1A;}
-  50%{color:#ffffff;}
-}
-/* When playing, dot pulses faster + glow */
-.ab-logo-dot.playing{
-  animation:dotBlinkFast .5s ease-in-out infinite;
-  text-shadow:0 0 18px rgba(255,122,26,.9),0 0 32px rgba(255,122,26,.5);
-}
-@keyframes dotBlinkFast{
-  0%,100%{color:#FF7A1A;}
-  50%{color:#fff;}
-}
-/* Sound ripple ring on logo when playing */
-.ab-logo-wrap.playing::after{
-  content:'';
-  position:absolute;inset:-6px;
-  border-radius:20px;
-  border:2px solid rgba(255,122,26,.5);
-  animation:logoRipple 1s ease-out infinite;
-}
-@keyframes logoRipple{
-  0%{opacity:.7;transform:scale(1);}
-  100%{opacity:0;transform:scale(1.12);}
-}
-.ab-play-hint{
-  font-size:10px;color:var(--txd);margin-bottom:14px;
-  display:flex;align-items:center;gap:5px;
-}
-.ab-play-hint-dot{width:6px;height:6px;border-radius:50%;background:var(--a);animation:pulse 1.5s infinite;}
-.ab-sound-bar{
-  display:flex;align-items:flex-end;gap:3px;height:20px;margin-bottom:16px;
-  opacity:0;transition:opacity .3s;
-}
-.ab-sound-bar.on{opacity:1;}
-.sb-b{
-  width:4px;border-radius:2px;background:var(--a);
-  animation:none;
-  height:4px;
-}
-.ab-sound-bar.on .sb-b:nth-child(1){animation:barA .6s ease-in-out infinite;}
-.ab-sound-bar.on .sb-b:nth-child(2){animation:barA .6s ease-in-out infinite .1s;}
-.ab-sound-bar.on .sb-b:nth-child(3){animation:barA .6s ease-in-out infinite .2s;}
-.ab-sound-bar.on .sb-b:nth-child(4){animation:barA .6s ease-in-out infinite .05s;}
-.ab-sound-bar.on .sb-b:nth-child(5){animation:barA .6s ease-in-out infinite .15s;}
-@keyframes barA{0%,100%{height:4px}50%{height:18px}}
-
-/* TOPBAR */
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;flex-shrink:0;}
-.logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;cursor:pointer;user-select:none;letter-spacing:-.5px;transition:opacity .15s;display:flex;align-items:center;gap:3px;}
-.logo:hover{opacity:.8;}.logo span{color:var(--a);}
-.logo-hint{font-size:9px;color:var(--txd);font-family:'DM Sans',sans-serif;font-weight:400;opacity:.6;align-self:flex-end;margin-bottom:4px;}
-.id-badge{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:50px;padding:6px 14px;font-size:11px;color:var(--txd);cursor:pointer;transition:all .2s;}
-.id-badge:hover{background:var(--adim);border-color:var(--a);color:var(--a);}
-.id-dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;animation:pulse 1.5s infinite;}
-.disc-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:50px;padding:5px 12px;font-size:10px;color:var(--txd);}
-.disc-spin{width:8px;height:8px;border:1.5px solid var(--bd);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.main{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px;overflow:hidden;min-height:0;}
-.map-sec{flex:0 0 42%;min-height:0;position:relative;border-radius:var(--r);overflow:hidden;box-shadow:0 0 40px var(--aglow);}
-#map{width:100%;height:100%;border-radius:var(--r);}
-.map-ov{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border:1px solid var(--aglow);border-radius:12px;padding:8px 14px;font-size:11px;color:var(--a);z-index:500;display:flex;align-items:center;gap:6px;}
-.map-ul{position:absolute;top:12px;right:12px;z-index:500;display:flex;flex-direction:column;gap:6px;max-height:80%;overflow-y:auto;}
-.mu-chip{background:rgba(0,0,0,.75);backdrop-filter:blur(12px);border:1px solid var(--aglow);border-radius:50px;padding:5px 12px;font-size:11px;color:#fff;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
-.mu-chip:hover{background:var(--a);color:#000;border-color:transparent;}
-
-.chat-sec{flex:1;min-height:0;background:#fff;border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;}
-.chat-hd{padding:12px 16px 10px;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;flex-shrink:0;}
-.chat-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
-.chat-pn{font-size:14px;font-weight:600;color:#111;font-family:'Syne',sans-serif;}
-.chat-ps{font-size:10px;color:#999;margin-top:1px;}
-.chat-sd{width:8px;height:8px;border-radius:50%;background:#ccc;margin-left:auto;flex-shrink:0;}
-.chat-sd.on{background:#3ddc84;}
-.pub-badge{background:linear-gradient(135deg,var(--a),var(--alt));color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px;margin-left:auto;}
-.pub-back-btn{display:none;margin-left:auto;background:none;border:1px solid rgba(255,122,26,.4);border-radius:8px;color:var(--a);font-size:11px;padding:4px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;}
-
-.msgs{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:8px;min-height:0;background:#f8f9fc;}
-.msgs.pub-bg{background:#0f1117;}
-.msgs::-webkit-scrollbar{width:3px;}
-.msgs::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px;}
-.mrow{display:flex;flex-direction:column;max-width:78%;animation:mIn .22s ease-out;}
-@keyframes mIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.mrow.me{align-self:flex-end;align-items:flex-end;}
-.mrow.them,.mrow.pub{align-self:flex-start;align-items:flex-start;}
-.bubble{padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.5;word-break:break-word;}
-.me .bubble{background:var(--a);color:#fff;border-bottom-right-radius:4px;}
-.them .bubble{background:#fff;color:#111;border:1px solid #ebebeb;border-bottom-left-radius:4px;}
-.pub .bubble{background:#1e2030;color:#eee;border:1px solid rgba(255,255,255,.1);border-bottom-left-radius:4px;}
-.mt{font-size:9px;color:#bbb;margin-top:3px;padding:0 4px;}
-.pub-bg .mt{color:#555;}
-.sys{text-align:center;font-size:10px;color:#bbb;padding:4px 12px;background:rgba(0,0,0,.04);border-radius:50px;align-self:center;}
-.pub-bg .sys{color:#555;background:rgba(255,255,255,.05);}
-.empty-s{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ccc;font-size:12px;gap:8px;text-align:center;padding:20px;}
-.empty-ic{font-size:32px;opacity:.4;}
-
-/* INPUT + RAINBOW BLUR */
-.in-area{padding:10px 12px;background:#fff;border-top:1px solid #eee;display:flex;align-items:center;gap:8px;flex-shrink:0;}
-.in-area.pub-mode{background:var(--bg2);border-top:1px solid var(--bd);}
-.in-wrap{flex:1;position:relative;display:flex;align-items:center;}
-.rb-glow{
-  position:absolute;left:6px;right:6px;bottom:-6px;height:20px;
-  border-radius:50px;
-  background:linear-gradient(90deg,#ff0080,#ff4500,#ffaa00,#aaff00,#00ffcc,#00aaff,#aa00ff,#ff0080);
-  background-size:300% 100%;
-  filter:blur(10px);opacity:0;
-  transition:opacity .3s ease;pointer-events:none;z-index:0;
-}
-.rb-glow.on{opacity:.9;animation:rbM 2.2s linear infinite;}
-@keyframes rbM{0%{background-position:0% 50%}100%{background-position:300% 50%}}
-.in{
-  position:relative;z-index:1;width:100%;
-  background:#f0f2f7;border:1.5px solid transparent;border-radius:50px;
-  padding:10px 18px;font-size:13px;font-family:'DM Sans',sans-serif;
-  color:#111;outline:none;transition:background .2s,border-color .2s;
-}
-.in:focus{background:#fff;border-color:var(--a);}
-.in::placeholder{color:#bbb;}
-.pub-mode .in{background:var(--bg3);color:var(--tx);}
-.pub-mode .in::placeholder{color:var(--txd);}
-.snd{width:42px;height:42px;border-radius:50%;background:var(--a);border:none;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s,background .2s;position:relative;z-index:2;}
-.snd:hover{transform:scale(1.08);background:var(--alt);}
-.snd:active{transform:scale(.93);}
-.snd:disabled{background:#ccc;cursor:not-allowed;transform:none;}
-.ti{display:none;align-self:flex-start;background:#fff;border:1px solid #ebebeb;border-radius:18px;border-bottom-left-radius:4px;padding:10px 16px;gap:4px;}
-.ti.on{display:flex;}
-.td{width:6px;height:6px;border-radius:50%;background:#bbb;animation:tb 1.2s infinite ease-in-out;}
-.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
-@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
-
-/* CONNECT MODAL */
-.mbk{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fIn .2s;}
-.modal{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;padding:28px 22px;width:100%;max-width:360px;animation:sUp .25s ease-out;}
-.m-ti{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;color:var(--tx);}
-.m-su{font-size:12px;color:var(--txd);margin-bottom:20px;}
-.m-lb{font-size:10px;color:var(--txd);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px;}
-.m-in{width:100%;background:var(--bg3);border:1.5px solid var(--bd);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;margin-bottom:16px;}
-.m-in:focus{border-color:var(--a);}
-.m-in::placeholder{color:#555;}
-.id-box{background:var(--adim);border:1px solid var(--aglow);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--a);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.id-box .idt{font-family:monospace;font-size:12px;font-weight:700;flex:1;word-break:break-all;}
-.cpbtn{background:none;border:1px solid var(--aglow);border-radius:8px;color:var(--a);font-size:11px;padding:4px 10px;cursor:pointer;transition:all .2s;white-space:nowrap;}
-.cpbtn:hover{background:var(--a);color:#fff;}
-.mbtn{width:100%;background:var(--a);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;margin-bottom:10px;}
-.mbtn:hover{background:var(--alt);}
-.mbtn.sec{background:rgba(255,255,255,.05);color:var(--txd);}
-.mbtn.sec:hover{background:var(--bg3);color:var(--tx);}
-
-/* GROUP MODAL */
-.grp-mbk{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:1100;display:none;align-items:center;justify-content:center;padding:16px;}
-.grp-mbk.open{display:flex;}
-.grp-modal{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;width:100%;max-width:400px;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;animation:sUp .25s ease-out;}
-.grp-head{padding:18px 20px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.grp-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}.grp-title span{color:var(--a);}
-.grp-x{background:none;border:none;color:var(--txd);font-size:20px;cursor:pointer;padding:4px;border-radius:8px;transition:color .2s,background .2s;}
-.grp-x:hover{color:var(--tx);background:var(--bg3);}
-.net-wrap{position:relative;flex-shrink:0;overflow:hidden;background:radial-gradient(ellipse at center,rgba(255,122,26,.1) 0%,transparent 70%);display:none;}
-#netCanvas{display:block;width:100%;}
-.net-legend{position:absolute;bottom:8px;left:14px;font-size:9px;color:rgba(255,122,26,.7);display:flex;align-items:center;gap:5px;}
-.net-leg-dot{width:8px;height:8px;border-radius:50%;background:var(--a);}
-.grp-steps{flex:1;overflow-y:auto;}
-.grp-step{display:none;padding:14px 16px;flex-direction:column;gap:12px;}
-.grp-step.active{display:flex;}
-.grp-step-lbl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.7px;font-weight:600;}
-.peer-select-list{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;}
-.peer-select-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg3);cursor:pointer;transition:background .18s,border-color .18s;border:1.5px solid transparent;}
-.peer-select-item.selected{background:var(--adim);border-color:var(--a);}
-.psi-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
-.psi-name{font-size:13px;font-weight:600;flex:1;}
-.psi-dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;flex-shrink:0;}.psi-dot.off{background:#444;}
-.psi-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s;}
-.peer-select-item.selected .psi-check{background:var(--a);border-color:var(--a);color:#fff;}
-.no-peers-hint{font-size:12px;color:var(--txd);text-align:center;padding:16px;background:var(--bg3);border-radius:12px;}
-.grp-name-in{width:100%;background:var(--bg3);border:1.5px solid var(--bd);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--tx);font-family:'Syne',sans-serif;outline:none;transition:border-color .2s;}
-.grp-name-in:focus{border-color:var(--a);}
-.grp-name-in::placeholder{color:#444;}
-.grp-create-btn{width:100%;background:linear-gradient(135deg,var(--a),var(--alt));border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;color:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px var(--aglow);}
-.grp-create-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--aglow);}
-.grp-step-nav{display:flex;gap:8px;}
-.grp-next-btn{flex:1;background:var(--a);color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;}
-.grp-next-btn:hover{background:var(--alt);}
-.grp-next-btn:disabled,.grp-create-btn:disabled{background:#333;color:#666;cursor:not-allowed;transform:none;box-shadow:none;}
-.grp-back-step{background:var(--bg3);color:var(--txd);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
-.mem-list-sm{display:flex;flex-direction:column;gap:4px;max-height:100px;overflow-y:auto;}
-.mem-it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:var(--bg3);}
-.mem-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
-.mem-nm{font-size:12px;font-weight:600;flex:1;}
-.mem-d{width:6px;height:6px;border-radius:50%;background:#3ddc84;flex-shrink:0;}.mem-d.off{background:#444;}
-.invite-row{display:flex;gap:8px;}
-.invite-in{flex:1;background:var(--bg3);border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
-.invite-in:focus{border-color:var(--a);}
-.invite-in::placeholder{color:#555;}
-.invite-btn{background:var(--a);border:none;border-radius:10px;color:#fff;padding:10px 14px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;white-space:nowrap;}
-.invite-btn:hover{background:var(--alt);}
-.bcast-btn{width:100%;background:linear-gradient(135deg,var(--a),var(--alt));border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 3px 12px var(--aglow);}
-
-/* toast */
-.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg2);border:1px solid var(--bd);border-radius:50px;padding:10px 20px;font-size:12px;color:var(--tx);z-index:9000;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
-.loading-ov{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s;}
-.loading-ov.hidden{opacity:0;pointer-events:none;}
-.ld-logo{font-family:'Syne',sans-serif;font-size:40px;font-weight:900;}.ld-logo span{color:var(--a);}
-.ld-spin{width:28px;height:28px;border:3px solid var(--bd);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;}
-.ld-txt{font-size:12px;color:var(--txd);}
-.custom-marker{width:32px;height:32px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.4);cursor:pointer;}
-
-@media(min-width:600px){.main{flex-direction:row;}.map-sec{flex:0 0 45%;}.chat-sec{flex:1;}}
 @media(min-width:800px){.feat-grid{grid-template-columns:repeat(3,1fr);}}
 </style>
 </head>
 <body>
 
-<!-- ═══ LOADING ═══ -->
-<div class="loading-ov" id="loadOv">
-  <div class="ld-logo">Ping<span>.</span></div>
-  <div class="ld-spin"></div>
-  <div class="ld-txt" id="ldTxt">Memuat...</div>
-</div>
+<!-- NAV -->
+<nav>
+  <div class="logo">Ping<span>.</span></div>
+  <div class="nav-btns">
+    <a href="page.html?auth=login" class="btn-outline">Masuk</a>
+    <a href="page.html?auth=signup" class="btn-fill">Daftar</a>
+  </div>
+</nav>
 
-<!-- ═══════════════════════════════════════
-     LANDING PAGE
-═══════════════════════════════════════ -->
-<div id="landingPage" class="hide">
-
-  <!-- NAV -->
-  <nav class="lp-nav">
-    <div class="lp-logo">Ping<span>.</span></div>
-    <div class="lp-nav-btns">
-      <button class="lp-login-btn" onclick="openAuth('login')">Masuk</button>
-      <button class="lp-signup-btn" onclick="openAuth('signup')">Daftar</button>
-    </div>
-  </nav>
-
-  <!-- HERO -->
-  <section class="lp-hero">
-    <div class="lp-hero-tag">
-      <div class="lp-hero-tag-dot"></div>
+<!-- HERO -->
+<section>
+  <div class="hero">
+    <div class="hero-tag">
+      <div class="tag-dot"></div>
       Tanpa Nomor Telepon
     </div>
-    <h1 class="lp-title">Chat<br>Bebas<span>.</span></h1>
-    <p class="lp-subtitle">
+    <h1>Chat<br>Bebas<span>.</span></h1>
+    <p class="subtitle">
       Ping adalah platform chat <b>peer-to-peer</b> yang <b>anonim</b>.<br>
       Tidak ada akun server, tidak ada nomor HP, tidak ada data yang disimpan.
-      Hanya kamu, ID-mu, dan orang yang kamu pilih.
     </p>
-    <div class="lp-hero-cta">
-      <button class="lp-cta-main" onclick="openAuth('signup')">Mulai Gratis →</button>
-      <button class="lp-cta-sec" onclick="openAuth('login')">Sudah punya akun</button>
-    </div>
-  </section>
-
-  <!-- MOCKUP -->
-  <div class="lp-mockup-wrap">
-    <div class="lp-mockup">
-      <div class="mk-bar">
-        <div class="mk-dot"></div>
-        <div class="mk-title">Ping<span>.</span></div>
-        <span style="margin-left:auto;font-size:10px;color:var(--txd)">P2P · Anonim</span>
-      </div>
-      <div class="mk-msgs">
-        <div class="mk-msg l"><div class="mk-bbl">Hei, ini Ping! Gak perlu nomor HP 👋</div><div class="mk-time">12:01</div></div>
-        <div class="mk-msg r"><div class="mk-bbl">Wah seru, langsung konek ke peta juga?</div><div class="mk-time">12:01</div></div>
-        <div class="mk-msg l"><div class="mk-bbl">Iya! Bisa lihat orang online di sekitar kamu 📍</div><div class="mk-time">12:02</div></div>
-        <div class="mk-msg r"><div class="mk-bbl">Mantap! Bisa buat grup juga kan?</div><div class="mk-time">12:02</div></div>
-        <div class="mk-msg l"><div class="mk-bbl">Bisa! Pilih siapa yang mau masuk, lalu chat bareng 🕸️</div><div class="mk-time">12:03</div></div>
-      </div>
-      <div class="mk-in">
-        <div class="mk-in-box">Ketik pesan...</div>
-        <div class="mk-snd">➤</div>
-      </div>
+    <div class="cta-row">
+      <a href="page.html?auth=signup" class="cta-main">Mulai Gratis →</a>
+      <a href="page.html?auth=login" class="cta-sec">Sudah punya akun</a>
     </div>
   </div>
+</section>
 
-  <!-- FEATURES -->
-  <section class="lp-features">
-    <h2 class="lp-section-title">Kenapa Ping<span style="color:var(--a)">?</span></h2>
-    <p class="lp-section-sub">Dirancang untuk privasi, kecepatan, dan kebebasan.</p>
-    <div class="feat-grid">
-      <div class="feat-card">
-        <div class="feat-icon">🔒</div>
-        <div class="feat-title">Anonim Total</div>
-        <div class="feat-desc">Tidak ada akun server, tidak ada email, tidak ada nomor HP. Identitasmu adalah ID unik yang dibuat otomatis.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">⚡</div>
-        <div class="feat-title">Real-time P2P</div>
-        <div class="feat-desc">Menggunakan WebRTC via PeerJS. Pesan langsung dari device ke device tanpa melewati server chat.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🗺️</div>
-        <div class="feat-title">Peta Interaktif</div>
-        <div class="feat-desc">Temukan orang online di sekitarmu lewat peta. Tap marker untuk langsung mulai chat.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🕸️</div>
-        <div class="feat-title">Grup P2P</div>
-        <div class="feat-desc">Buat grup dari orang-orang yang sudah terhubung. Visualisasi jaringan koneksi dengan garis oren.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🌐</div>
-        <div class="feat-title">Public Chat</div>
-        <div class="feat-desc">Broadcast pesan ke semua yang terhubung denganmu sekaligus. Seperti walkie-talkie digital.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🎨</div>
-        <div class="feat-title">4 Tema</div>
-        <div class="feat-desc">Dark, Light, AMOLED, dan Midnight. Pilih sesuai mood. Tersimpan otomatis di browser.</div>
-      </div>
+<!-- MOCKUP -->
+<div class="mockup-wrap">
+  <div class="mockup">
+    <div class="mk-bar">
+      <div class="mk-online"></div>
+      <div class="mk-name">Ping<span>.</span></div>
+      <span style="margin-left:auto;font-size:10px;color:var(--txd)">P2P · Anonim</span>
     </div>
-  </section>
-
-  <!-- STEPS -->
-  <section class="lp-steps">
-    <h2 class="lp-section-title" style="margin-bottom:8px">Cara Pakai</h2>
-    <p class="lp-section-sub">Tiga langkah, langsung jalan.</p>
-    <div class="step-list">
-      <div class="step-item">
-        <div class="step-num">1</div>
-        <div class="step-tx">
-          <div class="step-title">Daftar & Pilih Nama</div>
-          <div class="step-desc">Buat profil: pilih avatar emoji, masukkan nama tampilan. Tidak perlu email atau nomor HP sama sekali.</div>
-        </div>
-      </div>
-      <div class="step-item">
-        <div class="step-num">2</div>
-        <div class="step-tx">
-          <div class="step-title">Bagikan ID atau Cari di Peta</div>
-          <div class="step-desc">Setiap sesi memberi ID unik. Bagikan ke teman, atau biarkan sistem discovery menemukan pengguna online otomatis.</div>
-        </div>
-      </div>
-      <div class="step-item">
-        <div class="step-num">3</div>
-        <div class="step-tx">
-          <div class="step-title">Chat, Grup, Broadcast</div>
-          <div class="step-desc">Chat privat 1-1, buat grup dengan siapapun yang terhubung, atau broadcast ke semua sekaligus via Public Chat.</div>
-        </div>
-      </div>
+    <div class="mk-msgs">
+      <div class="mk-row l"><div class="mk-bbl">Hei! Gak perlu nomor HP 👋</div><div class="mk-t">12:01</div></div>
+      <div class="mk-row r"><div class="mk-bbl">Langsung konek ke peta juga?</div><div class="mk-t">12:01</div></div>
+      <div class="mk-row l"><div class="mk-bbl">Iya! Lihat orang online di sekitar kamu 📍</div><div class="mk-t">12:02</div></div>
+      <div class="mk-row r"><div class="mk-bbl">Keren! Bisa buat grup juga kan?</div><div class="mk-t">12:02</div></div>
+      <div class="mk-row l"><div class="mk-bbl">Bisa! Pilih siapa, lalu chat bareng 🕸️</div><div class="mk-t">12:03</div></div>
     </div>
-  </section>
-
-  <!-- FOOTER CTA -->
-  <section style="position:relative;z-index:1;text-align:center;padding:0 24px 60px;">
-    <h2 class="lp-section-title" style="margin-bottom:12px">Siap Mulai<span style="color:var(--a)">?</span></h2>
-    <p style="color:var(--txd);font-size:14px;margin-bottom:28px;">Gratis. Selamanya. Tanpa syarat.</p>
-    <button class="lp-cta-main" onclick="openAuth('signup')" style="font-size:16px;padding:16px 40px;">Daftar Sekarang →</button>
-  </section>
-
-  <footer class="lp-footer">
-    Ping. · Versi 1.0.0 · Chat P2P Anonim · Tidak ada server chat · WebRTC E2E
-  </footer>
-</div>
-
-<!-- ═══════════════════════════════════════
-     AUTH OVERLAY
-═══════════════════════════════════════ -->
-<div class="auth-overlay hide" id="authOverlay">
-  <div class="auth-box" id="authBox">
-    <div class="auth-tabs">
-      <button class="auth-tab on" id="atLogin" onclick="switchAuthTab('login')">Masuk</button>
-      <button class="auth-tab" id="atSignup" onclick="switchAuthTab('signup')">Daftar</button>
-    </div>
-
-    <!-- LOGIN FORM -->
-    <div class="auth-body" id="formLogin">
-      <div class="auth-logo">Ping<span>.</span></div>
-      <div class="auth-sub">Selamat datang kembali 👋</div>
-      <label class="auth-lbl">Username</label>
-      <input class="auth-in" id="loginUser" placeholder="Masukkan username..." autocomplete="username"/>
-      <label class="auth-lbl">Password</label>
-      <input class="auth-in" id="loginPass" type="password" placeholder="Masukkan password..." autocomplete="current-password"/>
-      <label class="auth-remember" id="rememberLabel">
-        <input type="checkbox" id="loginRemember" checked/>
-        <div class="auth-remember-tx">
-          <div class="auth-rem-title">Ingat Saya</div>
-          <div class="auth-rem-sub">Gak perlu login lagi next time</div>
-        </div>
-      </label>
-      <div class="auth-err" id="loginErr"></div>
-      <button class="auth-btn" onclick="doLogin()">Masuk →</button>
-      <div class="auth-switch">Belum punya akun? <span onclick="switchAuthTab('signup')">Daftar sekarang</span></div>
-    </div>
-
-    <!-- SIGNUP FORM -->
-    <div class="auth-body hide" id="formSignup">
-      <div class="auth-logo">Ping<span>.</span></div>
-      <div class="auth-sub">Buat akun gratis. Tanpa email atau HP.</div>
-      <label class="auth-lbl">Pilih Avatar</label>
-      <div class="auth-av-grid" id="authAvGrid">
-        <div class="auth-av sel" data-e="😎" onclick="pickAuthAv(this)">😎</div>
-        <div class="auth-av" data-e="🐼" onclick="pickAuthAv(this)">🐼</div>
-        <div class="auth-av" data-e="🦊" onclick="pickAuthAv(this)">🦊</div>
-        <div class="auth-av" data-e="🐸" onclick="pickAuthAv(this)">🐸</div>
-        <div class="auth-av" data-e="🤖" onclick="pickAuthAv(this)">🤖</div>
-        <div class="auth-av" data-e="👾" onclick="pickAuthAv(this)">👾</div>
-        <div class="auth-av" data-e="🌙" onclick="pickAuthAv(this)">🌙</div>
-        <div class="auth-av" data-e="⚡" onclick="pickAuthAv(this)">⚡</div>
-      </div>
-      <label class="auth-lbl">Nama / Username</label>
-      <input class="auth-in" id="signupUser" placeholder="Nama tampilan kamu..." maxlength="24" autocomplete="username"/>
-      <label class="auth-lbl">Password</label>
-      <input class="auth-in" id="signupPass" type="password" placeholder="Buat password..." autocomplete="new-password"/>
-      <label class="auth-lbl">Konfirmasi Password</label>
-      <input class="auth-in" id="signupPass2" type="password" placeholder="Ulangi password..." autocomplete="new-password"/>
-      <label class="auth-remember" id="rememberSignupLabel">
-        <input type="checkbox" id="signupRemember" checked/>
-        <div class="auth-remember-tx">
-          <div class="auth-rem-title">Ingat Saya</div>
-          <div class="auth-rem-sub">Langsung masuk otomatis next time</div>
-        </div>
-      </label>
-      <div class="auth-err" id="signupErr"></div>
-      <button class="auth-btn" onclick="doSignup()">Buat Akun →</button>
-      <div class="auth-switch">Sudah punya akun? <span onclick="switchAuthTab('login')">Masuk</span></div>
+    <div class="mk-input">
+      <div class="mk-field">Ketik pesan...</div>
+      <div class="mk-send">➤</div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════
-     APP WRAPPER
-═══════════════════════════════════════ -->
-<div id="appWrapper" class="hide">
-
-  <div class="loading-ov hide" id="appLoadOv" style="z-index:500">
-    <div class="ld-logo">Ping<span>.</span></div>
-    <div class="ld-spin"></div>
-    <div class="ld-txt" id="appLdTxt">Memuat library...</div>
+<!-- FEATURES -->
+<section class="features">
+  <h2 class="sec-title">Kenapa Ping<span style="color:var(--a)">?</span></h2>
+  <p class="sec-sub">Dirancang untuk privasi, kecepatan, dan kebebasan.</p>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon">🔒</div><div class="feat-title">Anonim Total</div><div class="feat-desc">Tidak ada email, tidak ada nomor HP. Identitasmu hanya ID unik yang dibuat otomatis tiap sesi.</div></div>
+    <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Real-time P2P</div><div class="feat-desc">Menggunakan WebRTC via PeerJS. Pesan langsung dari device ke device — tanpa server chat.</div></div>
+    <div class="feat-card"><div class="feat-icon">🗺️</div><div class="feat-title">Peta Interaktif</div><div class="feat-desc">Temukan orang online di sekitarmu lewat peta. Tap marker untuk langsung mulai chat.</div></div>
+    <div class="feat-card"><div class="feat-icon">🕸️</div><div class="feat-title">Grup P2P</div><div class="feat-desc">Buat grup dari siapapun yang sudah terhubung. Visualisasi jaringan dengan garis oren.</div></div>
+    <div class="feat-card"><div class="feat-icon">🌐</div><div class="feat-title">Public Chat</div><div class="feat-desc">Broadcast pesan ke semua koneksi aktif sekaligus. Seperti walkie-talkie digital.</div></div>
+    <div class="feat-card"><div class="feat-icon">🎨</div><div class="feat-title">4 Tema</div><div class="feat-desc">Dark, Light, AMOLED, dan Midnight. Ganti kapanpun, tersimpan otomatis.</div></div>
   </div>
+</section>
 
-  <div class="sb-ov" id="sbOv" onclick="closeSB()"></div>
-
-  <!-- SIDEBAR -->
-  <div class="sidebar" id="sidebar">
-    <div class="sb-head">
-      <div class="sb-logo">Ping<span>.</span></div>
-      <button class="sb-x" onclick="closeSB()">✕</button>
-    </div>
-    <!-- User profile strip -->
-    <div class="sb-profile">
-      <div class="sb-profile-av" id="sbProfileAv">😎</div>
-      <div>
-        <div class="sb-profile-name" id="sbProfileName">—</div>
-        <div class="sb-profile-status" id="sbProfileStatus">Aktif</div>
-      </div>
-      <button class="sb-logout" onclick="doLogout()" title="Keluar">↩ Keluar</button>
-    </div>
-
-    <div class="sb-tabs">
-      <button class="stab on" id="tInbox" onclick="swTab('inbox')">📨 Inbox</button>
-      <button class="stab" id="tSettings" onclick="swTab('settings')">⚙️ Settings</button>
-    </div>
-    <div class="sb-panels">
-      <div class="sp on" id="spInbox">
-        <div class="inbox-wrap">
-          <div class="inbox-list" id="inboxList">
-            <div class="ib-empty"><div class="ib-empty-icon">💬</div><div><strong>Belum ada chat</strong></div><div>Hubungkan ke teman!</div></div>
-          </div>
-          <div class="ib-btns">
-            <button class="join-pub-btn" onclick="openPublicChat()">🌐 Join Public Chat</button>
-            <button class="group-btn" onclick="openGroupCreate()">🕸️ Buat Grup</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="sp" id="spSettings">
-        <div class="sl">
-          <div id="smain">
-            <div class="s-sec"><div class="s-lbl">Tampilan</div>
-              <button class="srow" onclick="openSub('sTheme')"><div class="sr-ic" style="background:rgba(255,122,26,.15)">🎨</div><div class="sr-tx"><div class="sr-ti">Tema</div><div class="sr-su" id="curTheme">Dark</div></div><span class="sr-ar">›</span></button>
-            </div>
-            <div class="s-sec"><div class="s-lbl">Akun</div>
-              <button class="srow" onclick="openSub('sProfile')"><div class="sr-ic" style="background:rgba(61,220,132,.15)">👤</div><div class="sr-tx"><div class="sr-ti">Profil</div><div class="sr-su" id="profPrev">—</div></div><span class="sr-ar">›</span></button>
-            </div>
-            <div class="s-sec"><div class="s-lbl">Info</div>
-              <button class="srow" onclick="openSub('sAbout')"><div class="sr-ic" style="background:rgba(100,160,255,.15)">ℹ️</div><div class="sr-tx"><div class="sr-ti">Tentang</div><div class="sr-su">Ping v1.0.0</div></div><span class="sr-ar">›</span></button>
-            </div>
-          </div>
-          <div id="sTheme" class="sub"><button class="back-btn" onclick="closeSub()">‹ Kembali</button>
-            <div style="padding:6px 10px 4px;font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.7px;font-weight:600">Pilih Tema</div>
-            <div class="tg">
-              <div class="tsw sel" style="background:#1E1E1E" data-t="dark" onclick="applyTheme('dark',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#141414)"></div><div class="tsw-n" style="color:#fff">Dark</div><div class="tsw-s">Default gelap</div></div>
-              <div class="tsw" style="background:#E8E8E8" data-t="light" onclick="applyTheme('light',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#fff)"></div><div class="tsw-n" style="color:#111">Light</div><div class="tsw-s" style="color:#666">Terang bersih</div></div>
-              <div class="tsw" style="background:#000" data-t="amoled" onclick="applyTheme('amoled',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#000)"></div><div class="tsw-n" style="color:#fff">AMOLED</div><div class="tsw-s">Hitam pekat</div></div>
-              <div class="tsw" style="background:#160F2A" data-t="midnight" onclick="applyTheme('midnight',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#C850FF,#0D0A1A)"></div><div class="tsw-n" style="color:#fff">Midnight</div><div class="tsw-s">Ungu malam</div></div>
-            </div>
-          </div>
-          <div id="sProfile" class="sub"><button class="back-btn" onclick="closeSub()">‹ Kembali</button>
-            <div class="pe">
-              <div><div class="fi-lbl">Avatar</div>
-                <div class="av-pick">
-                  <div class="av-o sel" data-e="😎" onclick="pickAv(this)">😎</div><div class="av-o" data-e="🐼" onclick="pickAv(this)">🐼</div>
-                  <div class="av-o" data-e="🦊" onclick="pickAv(this)">🦊</div><div class="av-o" data-e="🐸" onclick="pickAv(this)">🐸</div>
-                  <div class="av-o" data-e="🤖" onclick="pickAv(this)">🤖</div><div class="av-o" data-e="👾" onclick="pickAv(this)">👾</div>
-                  <div class="av-o" data-e="🌙" onclick="pickAv(this)">🌙</div><div class="av-o" data-e="⚡" onclick="pickAv(this)">⚡</div>
-                </div>
-              </div>
-              <div><div class="fi-lbl">Nama</div><input class="fi" id="pName" placeholder="Nama kamu..." maxlength="24"/></div>
-              <div><div class="fi-lbl">Status</div><input class="fi" id="pStatus" placeholder="Status..." maxlength="40"/></div>
-              <button class="save-btn" onclick="saveProf()">Simpan</button>
-            </div>
-          </div>
-          <div id="sAbout" class="sub"><button class="back-btn" onclick="closeSub()">‹ Kembali</button>
-            <div class="ab">
-              <!-- Clickable logo → plays arabic.mp3 -->
-              <div class="ab-logo-wrap" id="abLogoWrap" onclick="toggleAboutSound()" title="Tap untuk surprise 🎵">
-                <span class="ab-logo-text">Ping</span>
-                <span class="ab-logo-dot" id="abLogoDot">.</span>
-              </div>
-              <div class="ab-play-hint">
-                <div class="ab-play-hint-dot"></div>
-                <span id="abPlayHintTx">Tap logo untuk surprise 🎵</span>
-              </div>
-              <!-- Sound wave bars (visible when playing) -->
-              <div class="ab-sound-bar" id="abSoundBar">
-                <div class="sb-b"></div>
-                <div class="sb-b"></div>
-                <div class="sb-b"></div>
-                <div class="sb-b"></div>
-                <div class="sb-b"></div>
-              </div>
-              <div class="ab-ver">v1.0.0 · 2025</div>
-              <div class="ab-row"><span>Engine</span><span class="ab-val">PeerJS 1.5.2</span></div>
-              <div class="ab-row"><span>Peta</span><span class="ab-val">Leaflet 1.9.4</span></div>
-              <div class="ab-row"><span>Enkripsi</span><span class="ab-val">WebRTC E2E</span></div>
-              <div class="ab-row"><span>Server Chat</span><span class="ab-val">Tidak ada ✓</span></div>
-              <div class="ab-row"><span>Nomor HP</span><span class="ab-val">Tidak perlu ✓</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+<!-- STEPS -->
+<section class="steps">
+  <h2 class="sec-title" style="margin-bottom:8px">Cara Pakai</h2>
+  <p class="sec-sub">Tiga langkah, langsung jalan.</p>
+  <div class="step-list">
+    <div class="step-item"><div class="step-n">1</div><div class="step-tx"><div class="step-ti">Daftar & Pilih Nama</div><div class="step-de">Pilih avatar emoji, masukkan nama. Tidak perlu email atau nomor HP sama sekali.</div></div></div>
+    <div class="step-item"><div class="step-n">2</div><div class="step-tx"><div class="step-ti">Bagikan ID atau Cari di Peta</div><div class="step-de">ID unik dibuat otomatis tiap sesi. Bagikan ke teman atau biarkan sistem discovery bekerja.</div></div></div>
+    <div class="step-item"><div class="step-n">3</div><div class="step-tx"><div class="step-ti">Chat, Grup, Broadcast</div><div class="step-de">Chat privat 1-1, buat grup, atau broadcast ke semua lewat Public Chat.</div></div></div>
   </div>
+</section>
 
-  <!-- TOPBAR -->
-  <div class="topbar">
-    <div class="logo" onclick="openSB()">Ping<span>.</span><span class="logo-hint">☰</span></div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <div class="disc-badge" id="discBadge">
-        <div class="disc-spin"></div>
-        <span>Mencari<span id="discCount" style="color:var(--a);font-weight:700;margin-left:2px"></span></span>
-      </div>
-      <div class="id-badge" onclick="showModal()">
-        <span class="id-dot"></span>
-        <span id="badgeId">Menghubungkan...</span>
-      </div>
-    </div>
+<!-- BIG CTA -->
+<section class="cta-section">
+  <div class="cta-big">
+    <div class="cta-big-title">Siap Mulai<span>?</span></div>
+    <p class="cta-big-sub">Gratis. Selamanya. Tanpa syarat.</p>
+    <a href="page.html?auth=signup" class="cta-main" style="font-size:16px;padding:16px 44px;">Daftar Sekarang →</a>
   </div>
+</section>
 
-  <!-- MAIN -->
-  <div class="main">
-    <div class="map-sec">
-      <div id="map"></div>
-      <div class="map-ov"><span>📍</span><span id="mapSt">Memuat...</span></div>
-      <div class="map-ul" id="mapUL"></div>
-    </div>
-    <div class="chat-sec" id="chatSec">
-      <div class="chat-hd" id="chatHd">
-        <div class="chat-av" id="cAv" style="background:#fff3e8;color:var(--a)">💬</div>
-        <div><div class="chat-pn" id="cPn">Belum terhubung</div><div class="chat-ps" id="cPs">Tap pin di peta atau bagikan ID</div></div>
-        <div class="chat-sd" id="cSd"></div>
-        <button class="pub-back-btn" id="pubBackBtn" onclick="closePublicChat()">← Keluar</button>
-      </div>
-      <div class="msgs" id="msgs">
-        <div class="empty-s" id="emSt">
-          <div class="empty-ic">🌐</div>
-          <div><strong>Temukan teman di peta</strong></div>
-          <div>Tap marker atau bagikan ID kamu.</div>
-          <div style="margin-top:8px;font-size:10px;color:#ccc" id="myIdD">ID kamu: —</div>
-        </div>
-      </div>
-      <div class="ti" id="ti"><div class="td"></div><div class="td"></div><div class="td"></div></div>
-      <div class="in-area" id="inArea">
-        <div class="in-wrap">
-          <div class="rb-glow" id="rbGlow"></div>
-          <input class="in" id="msgIn" placeholder="Kirim pesan..." maxlength="500" autocomplete="off"/>
-        </div>
-        <button class="snd" id="sndBtn" disabled>➤</button>
-      </div>
-    </div>
-  </div>
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Ping<span>.</span></div>
+  <div>Versi 1.0.0 · Chat P2P Anonim · WebRTC E2E · Tidak ada server chat</div>
+</footer>
 
-  <!-- CONNECT MODAL -->
-  <div class="mbk hide" id="mbk">
-    <div class="modal">
-      <div class="m-ti">Ping<span style="color:var(--a)">.</span></div>
-      <div class="m-su">Bagikan ID kamu atau masukkan ID teman.</div>
-      <div class="m-lb">ID Kamu</div>
-      <div class="id-box"><span class="idt" id="mId">Menunggu...</span><button class="cpbtn" onclick="cpId()">Salin</button></div>
-      <div class="m-lb">ID Teman</div>
-      <input class="m-in" id="connIn" placeholder="Tempel ID teman..."/>
-      <button class="mbtn" onclick="connPeer()">Hubungkan →</button>
-      <button class="mbtn sec" onclick="closeModal()">Tutup</button>
-    </div>
-  </div>
-
-  <!-- GROUP MODAL -->
-  <div class="grp-mbk" id="grpModal">
-    <div class="grp-modal">
-      <div class="grp-head">
-        <div id="grpModalTitle"><div class="grp-title">Buat <span>Grup</span></div><div style="font-size:10px;color:var(--txd);margin-top:2px">Pilih anggota</div></div>
-        <button class="grp-x" onclick="closeGrpModal()">✕</button>
-      </div>
-      <div class="net-wrap" id="netWrap"><canvas id="netCanvas" height="180"></canvas>
-        <div class="net-legend"><div class="net-leg-dot"></div>Jaringan aktif</div>
-      </div>
-      <div class="grp-steps">
-        <div class="grp-step active" id="grpStep1">
-          <div class="grp-step-lbl">Pilih anggota grup</div>
-          <div class="peer-select-list" id="peerSelectList"><div class="no-peers-hint">Belum ada teman terhubung.</div></div>
-          <div class="grp-step-nav">
-            <button class="grp-back-step" onclick="closeGrpModal()">Batal</button>
-            <button class="grp-next-btn" id="grpNextBtn" onclick="goGrpStep2()" disabled>Lanjut →</button>
-          </div>
-        </div>
-        <div class="grp-step" id="grpStep2">
-          <div class="grp-step-lbl">Nama Grup</div>
-          <input class="grp-name-in" id="grpNameIn" placeholder="Nama grup..." maxlength="30"/>
-          <div class="grp-step-lbl">Anggota: <span id="grpSelCount" style="color:var(--a)">0</span></div>
-          <div class="mem-list-sm" id="grpPreviewList"></div>
-          <div class="grp-step-nav">
-            <button class="grp-back-step" onclick="goGrpStep1()">← Kembali</button>
-            <button class="grp-create-btn" onclick="createGroup()">🕸️ Buat Grup</button>
-          </div>
-        </div>
-        <div class="grp-step" id="grpStep3">
-          <div class="grp-step-lbl">Anggota</div>
-          <div class="mem-list-sm" id="grpMemberList"></div>
-          <div class="grp-step-lbl" style="margin-top:8px">Undang Anggota Baru</div>
-          <div class="invite-row"><input class="invite-in" id="inviteIn" placeholder="ID teman..."/><button class="invite-btn" onclick="inviteMember()">Undang</button></div>
-          <button class="bcast-btn" onclick="broadcastGroup()">📡 Broadcast</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
-/* ════════════════════════════════════
-   VARS & STATE
-════════════════════════════════════ */
-var myPeer=null,myId=null,conn=null,connPid=null,myLoc=null,leafMap=null;
-var nearUsers={},isTyping=false,typTO=null,actPid=null,hist={};
-var toastTimer=null,mapInitDone=false;
-var netNodes=[],netEdges=[],netCanvasRAF=null;
-var chatMode='private',pubMsgs=[],groups={},activeGroupId=null,grpSelectedPeers=[];
-var DISC_KEY='ping_disc_v2',discoveredPeers={},discConnAttempts={},discInterval=null;
-
-var prof={name:'',av:'😎',stat:'Aktif di Ping'};
-var authAv='😎';
-var COLORS=['#FF7A1A','#FF5A5A','#FFD166','#06D6A0','#73D2DE','#C850FF','#3ddc84'];
-var TN={dark:'Dark',light:'Light',amoled:'AMOLED',midnight:'Midnight'};
-function rndClr(){return COLORS[Math.floor(Math.random()*COLORS.length)];}
-function rndName(){var a=['Cepat','Biru','Terang','Cerah','Liar','Sunyi','Berani'];var n=['Angin','Bintang','Awan','Api','Laut','Langit','Salju'];return a[~~(Math.random()*a.length)]+n[~~(Math.random()*n.length)];}
-function ft(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
-function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function $(id){return document.getElementById(id);}
-function showEl(id){$(id).classList.remove('hide');}
-function hideEl(id){$(id).classList.add('hide');}
-
-/* ════════════════════════════════════
-   AUTH
-════════════════════════════════════ */
-var USERS_KEY='ping_users_v1';
-var SESSION_KEY='ping_session_v1';
-
-function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}');}catch(e){return {};}}
-function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u));}
-function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
-function saveSession(s){localStorage.setItem(SESSION_KEY,JSON.stringify(s));}
-function clearSession(){localStorage.removeItem(SESSION_KEY);}
-
-function pickAuthAv(el){
-  document.querySelectorAll('.auth-av').forEach(function(a){a.classList.remove('sel');});
-  el.classList.add('sel');authAv=el.dataset.e;
-}
-
-function switchAuthTab(tab){
-  $('atLogin').classList.toggle('on',tab==='login');
-  $('atSignup').classList.toggle('on',tab==='signup');
-  $('formLogin').classList.toggle('hide',tab!=='login');
-  $('formSignup').classList.toggle('hide',tab!=='signup');
-  $('loginErr').classList.remove('show');$('signupErr').classList.remove('show');
-}
-
-function openAuth(tab){
-  switchAuthTab(tab);
-  showEl('authOverlay');
-}
-function closeAuth(){hideEl('authOverlay');}
-
-function doSignup(){
-  var user=$('signupUser').value.trim();
-  var pass=$('signupPass').value;
-  var pass2=$('signupPass2').value;
-  var errEl=$('signupErr');
-  errEl.classList.remove('show');
-
-  if(!user){errEl.textContent='Nama tidak boleh kosong.';errEl.classList.add('show');return;}
-  if(user.length<3){errEl.textContent='Nama minimal 3 karakter.';errEl.classList.add('show');return;}
-  if(!pass||pass.length<4){errEl.textContent='Password minimal 4 karakter.';errEl.classList.add('show');return;}
-  if(pass!==pass2){errEl.textContent='Password tidak cocok.';errEl.classList.add('show');return;}
-
-  var users=getUsers();
-  if(users[user.toLowerCase()]){errEl.textContent='Username sudah dipakai. Coba nama lain.';errEl.classList.add('show');return;}
-
-  users[user.toLowerCase()]={
-    name:user,av:authAv,pass:btoa(pass),stat:'Aktif di Ping',createdAt:Date.now()
-  };
-  saveUsers(users);
-
-  var remember=$('signupRemember').checked;
-  if(remember) saveSession({user:user.toLowerCase(),name:user,av:authAv});
-
-  closeAuth();
-  startApp({name:user,av:authAv,stat:'Aktif di Ping'});
-}
-
-function doLogin(){
-  var user=$('loginUser').value.trim().toLowerCase();
-  var pass=$('loginPass').value;
-  var errEl=$('loginErr');
-  errEl.classList.remove('show');
-
-  if(!user||!pass){errEl.textContent='Isi username dan password.';errEl.classList.add('show');return;}
-
-  var users=getUsers();
-  var u=users[user];
-  if(!u){errEl.textContent='Username tidak ditemukan.';errEl.classList.add('show');return;}
-  if(btoa(pass)!==u.pass){errEl.textContent='Password salah.';errEl.classList.add('show');return;}
-
-  var remember=$('loginRemember').checked;
-  if(remember) saveSession({user:user,name:u.name,av:u.av});
-  else clearSession();
-
-  closeAuth();
-  startApp({name:u.name,av:u.av,stat:u.stat||'Aktif di Ping'});
-}
-
-function doLogout(){
-  clearSession();
-  // Cleanup peer
-  if(myPeer){try{myPeer.destroy();}catch(e){}}
-  myPeer=null;myId=null;conn=null;connPid=null;
-  if(discInterval){clearInterval(discInterval);discInterval=null;}
-  if(netCanvasRAF){cancelAnimationFrame(netCanvasRAF);netCanvasRAF=null;}
-  // Cleanup disc entry
-  try{var s=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');if(myId)delete s[myId];localStorage.setItem(DISC_KEY,JSON.stringify(s));}catch(e){}
-
-  hideEl('appWrapper');
-  showEl('landingPage');
-  closeSB();
-  toast('👋 Berhasil keluar!');
-}
-
-/* ════════════════════════════════════
-   APP STARTUP
-════════════════════════════════════ */
-function startApp(userProf){
-  prof.name=userProf.name;prof.av=userProf.av;prof.stat=userProf.stat||'Aktif di Ping';
-  // Sync settings profile fields
-  if($('pName'))$('pName').value=prof.name;
-  if($('pStatus'))$('pStatus').value=prof.stat;
-  document.querySelectorAll('.av-o').forEach(function(e){e.classList.toggle('sel',e.dataset.e===prof.av);});
-  // Sidebar profile strip
-  $('sbProfileAv').textContent=prof.av;
-  $('sbProfileName').textContent=prof.name;
-  $('sbProfileStatus').textContent=prof.stat;
-  $('profPrev').textContent=prof.name;
-
-  hideEl('landingPage');
-  showEl('appWrapper');
-
-  // Init map + peer
-  window.addEventListener('load',function(){},{once:true});
-  initMap();
-  initPeer();
-}
-
-/* ════════════════════════════════════
-   TOAST
-════════════════════════════════════ */
-function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on');},2800);}
-
-/* ════════════════════════════════════
-   THEME
-════════════════════════════════════ */
-function applyTheme(t,el){
-  document.documentElement.setAttribute('data-theme',t);
-  localStorage.setItem('pt',t);
-  document.querySelectorAll('.tsw').forEach(function(s){s.classList.remove('sel');});
-  if(el)el.classList.add('sel');
-  $('curTheme').textContent=TN[t]||t;toast('🎨 Tema '+(TN[t]||t)+' aktif!');
-}
-
-/* ════════════════════════════════════
-   SIDEBAR
-════════════════════════════════════ */
-function openSB(){$('sidebar').classList.add('open');$('sbOv').classList.add('open');renderInbox();}
-function closeSB(){$('sidebar').classList.remove('open');$('sbOv').classList.remove('open');}
-function swTab(t){['inbox','settings'].forEach(function(x){var c=x.charAt(0).toUpperCase()+x.slice(1);$('t'+c).classList.toggle('on',x===t);$('sp'+c).classList.toggle('on',x===t);});}
-function openSub(id){$('smain').style.display='none';document.querySelectorAll('.sub').forEach(function(s){s.classList.remove('on');});$(id).classList.add('on');
-  if(id==='sProfile'){$('pName').value=prof.name;$('pStatus').value=prof.stat;document.querySelectorAll('.av-o').forEach(function(e){e.classList.toggle('sel',e.dataset.e===prof.av);});}
-}
-function closeSub(){$('smain').style.display='';document.querySelectorAll('.sub').forEach(function(s){s.classList.remove('on');});}
-function pickAv(el){document.querySelectorAll('.av-o').forEach(function(a){a.classList.remove('sel');});el.classList.add('sel');prof.av=el.dataset.e;}
-function saveProf(){
-  var n=$('pName').value.trim(),s=$('pStatus').value.trim();
-  if(n)prof.name=n;prof.stat=s||'Aktif di Ping';
-  $('sbProfileAv').textContent=prof.av;$('sbProfileName').textContent=prof.name;$('sbProfileStatus').textContent=prof.stat;
-  $('profPrev').textContent=prof.name;
-  // Update users store
-  var users=getUsers();var sess=getSession();
-  if(sess&&users[sess.user]){users[sess.user].name=prof.name;users[sess.user].av=prof.av;users[sess.user].stat=prof.stat;saveUsers(users);}
-  toast('✅ Profil disimpan!');closeSub();
-}
-
-/* ════════════════════════════════════
-   MAP
-════════════════════════════════════ */
-function initMap(){
-  if(mapInitDone||typeof L==='undefined')return;
-  mapInitDone=true;
-  leafMap=L.map('map',{zoomControl:false,attributionControl:false});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(leafMap);
-  L.control.zoom({position:'bottomright'}).addTo(leafMap);
-  if(!navigator.geolocation){leafMap.setView([-6.2088,106.8456],12);$('mapSt').textContent='Lokasi tidak aktif';return;}
-  navigator.geolocation.getCurrentPosition(function(pos){
-    myLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    leafMap.setView([myLoc.lat,myLoc.lng],14);$('mapSt').textContent='Kamu ada di sini';
-    var ic=L.divIcon({html:'<div class="custom-marker" style="background:var(--a)">'+prof.av+'</div>',className:'',iconSize:[32,32],iconAnchor:[16,16]});
-    L.marker([myLoc.lat,myLoc.lng],{icon:ic}).addTo(leafMap).bindPopup('<b>'+(prof.name||'Kamu')+'</b>');
-  },function(){leafMap.setView([-6.2088,106.8456],12);$('mapSt').textContent='Aktifkan lokasi';},{enableHighAccuracy:true});
-}
-function flyTo(pid){var u=nearUsers[pid];if(!u||!leafMap)return;leafMap.flyTo([u.lat,u.lng],16,{animate:true,duration:1.2});setTimeout(function(){if(u.marker)u.marker.openPopup();},1300);}
-
-/* ════════════════════════════════════
-   DISCOVERY
-════════════════════════════════════ */
-function discWrite(){if(!myId)return;try{var s=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');s[myId]={name:prof.name||'Anonim',av:prof.av,ts:Date.now()};localStorage.setItem(DISC_KEY,JSON.stringify(s));}catch(e){}}
-function discScan(){if(!myPeer||!myId)return;try{var s=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');var now=Date.now();var found=[];Object.keys(s).forEach(function(pid){var e=s[pid];if(now-e.ts>120000){delete s[pid];return;}if(pid===myId)return;discoveredPeers[pid]={name:e.name,av:e.av,ts:e.ts};found.push(pid);var last=discConnAttempts[pid]||0;if(!hist[pid]&&now-last>20000){discConnAttempts[pid]=now;autoConnDisc(pid,e.name,e.av);}});localStorage.setItem(DISC_KEY,JSON.stringify(s));var real=found.filter(function(p){return !hist[p];});$('discCount').textContent=real.length>0?' · '+real.length+' ditemukan':'';$('discBadge').style.borderColor=real.length>0?'var(--aglow)':'';$('discBadge').style.color=real.length>0?'var(--a)':'';}catch(e){}}
-function autoConnDisc(pid,name,av){if(!myPeer)return;var c=myPeer.connect(pid,{reliable:true});c.on('open',function(){handleConn(c,name,av);});c.on('error',function(){});}
-function startDiscovery(){discWrite();discScan();discInterval=setInterval(function(){discWrite();discScan();},7000);}
-
-/* ════════════════════════════════════
-   PEER
-════════════════════════════════════ */
-function initPeer(){
-  if(typeof Peer==='undefined')return;
-  myPeer=new Peer(undefined,{host:'0.peerjs.com',port:443,secure:true,path:'/'});
-  myPeer.on('open',function(id){
-    myId=id;
-    $('badgeId').textContent=id.substring(0,14)+'...';
-    $('mId').textContent=id;$('myIdD').textContent='ID kamu: '+id;
-    hideEl('loadOv');toast('✅ Terhubung ke Ping!');
-    startDiscovery();
-    setTimeout(function(){if(!connPid)showModal();},1200);
-  });
-  myPeer.on('connection',function(c){handleConn(c,null,null);toast('📩 Koneksi masuk!');});
-  myPeer.on('error',function(e){toast('❌ Error: '+e.type);hideEl('loadOv');});
-  setTimeout(function(){hideEl('loadOv');},10000);
-}
-
-function handleConn(c,sName,sAv){
-  var isNew=!hist[c.peer];
-  var name=isNew?(sName||rndName()):hist[c.peer].name;
-  var clr=isNew?rndClr():hist[c.peer].color;
-  var av=isNew?(sAv||'👤'):hist[c.peer].av;
-  if(isNew)hist[c.peer]={name:name,color:clr,av:av,msgs:[],lastMsg:'Terhubung 🎉',lastTime:ft(),loc:null};
-  conn=c;connPid=c.peer;actPid=c.peer;
-  if(chatMode!=='public'&&chatMode!=='group')swChatUI(c.peer);
-  if(c.open)c.send({type:'profile',name:prof.name,av:prof.av});
-  c.on('data',function(d){
-    var h=hist[c.peer];if(!h)return;
-    if(d.type==='profile'){h.name=d.name||h.name;h.av=d.av||h.av;if(actPid===c.peer&&chatMode==='private'){$('cPn').textContent=h.name;$('cAv').textContent=h.av;}renderCI(c.peer);}
-    else if(d.type==='msg'){hideTyp();var t=d.time||ft();h.msgs.push({from:'them',text:d.text,time:t});h.lastMsg=d.text;h.lastTime=t;if(chatMode==='private'&&actPid===c.peer)addMsg(d.text,'them',h.name,t);renderCI(c.peer);}
-    else if(d.type==='typing'){if(chatMode==='private'&&actPid===c.peer)showTyp();}
-    else if(d.type==='stop_typing'){if(chatMode==='private'&&actPid===c.peer)hideTyp();}
-    else if(d.type==='presence'&&d.lat&&d.lng){h.loc={lat:d.lat,lng:d.lng};nearUsers[c.peer]=nearUsers[c.peer]||{};nearUsers[c.peer].lat=d.lat;nearUsers[c.peer].lng=d.lng;addNearUser(c.peer,d.lat,d.lng,h.name,h.color);}
-    else if(d.type==='pub_msg'){addPubMsgUI(d.text,d.sender,false,d.time);}
-    else if(d.type==='grp_msg'&&d.groupId&&groups[d.groupId]){var g=groups[d.groupId];g.msgs.push({from:'them',text:d.text,time:d.time||ft(),sender:d.sender});g.lastMsg=d.text;g.lastTime=d.time||ft();if(activeGroupId===d.groupId&&chatMode==='group')addMsg(d.text,'them',d.sender,d.time);renderGroupCI(d.groupId);}
-  });
-  c.on('close',function(){var h=hist[c.peer];if(h){h.msgs.push({from:'sys',text:'Terputus 💔',time:ft()});h.lastMsg='Terputus 💔';}if(chatMode==='private'&&actPid===c.peer){addSys('Koneksi terputus 💔');$('cSd').className='chat-sd';$('sndBtn').disabled=true;}conn=null;connPid=null;renderCI(c.peer);});
-  c.on('error',function(){conn=null;});
-  hist[c.peer].msgs.push({from:'sys',text:'Terhubung dengan '+name+' 🎉',time:ft()});
-  renderCI(c.peer);
-  if(myLoc&&c.open)c.send({type:'presence',lat:myLoc.lat,lng:myLoc.lng});
-}
-
-/* ════════════════════════════════════
-   CHAT UI
-════════════════════════════════════ */
-function swChatUI(pid){
-  var h=hist[pid];if(!h)return;
-  chatMode='private';activeGroupId=null;actPid=pid;
-  setPrivateMode();
-  $('cPn').textContent=h.name;$('cPs').textContent=pid.substring(0,22)+'...';
-  $('cSd').className='chat-sd'+(conn&&conn.peer===pid?' on':'');$('cSd').style.display='';
-  $('cAv').textContent=h.av;$('cAv').style.background=h.color+'22';$('cAv').style.color=h.color;$('cAv').style.borderRadius='50%';
-  $('sndBtn').disabled=!(conn&&conn.peer===pid&&conn.open);
-  var m=$('msgs');m.innerHTML='';rebuildTi(m);
-  h.msgs.forEach(function(x){if(x.from==='sys')addSys(x.text);else addMsg(x.text,x.from,h.name,x.time);});
-}
-function setPrivateMode(){$('msgs').className='msgs';$('inArea').className='in-area';$('pubBackBtn').style.display='none';$('cSd').style.display='';$('msgIn').placeholder='Kirim pesan...';var pb=$('pubBadge');if(pb)pb.remove();}
-function setPublicMode(){$('msgs').className='msgs pub-bg';$('inArea').className='in-area pub-mode';$('pubBackBtn').style.display='';$('cSd').style.display='none';$('msgIn').placeholder='Pesan ke semua...';if(!$('pubBadge')){var b=document.createElement('span');b.id='pubBadge';b.className='pub-badge';b.textContent='🌐 Publik';$('chatHd').insertBefore(b,$('pubBackBtn'));}}
-function rebuildTi(m){var ti=document.createElement('div');ti.className='ti';ti.id='ti';ti.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';m.appendChild(ti);}
-
-/* ════════════════════════════════════
-   PUBLIC CHAT
-════════════════════════════════════ */
-function openPublicChat(){
-  closeSB();chatMode='public';
-  $('cAv').textContent='🌐';$('cAv').style.background='rgba(255,122,26,.15)';$('cAv').style.color='var(--a)';$('cAv').style.borderRadius='50%';
-  $('cPn').textContent='Public Chat';$('cPs').textContent='Broadcast ke semua koneksi';$('sndBtn').disabled=false;setPublicMode();
-  var m=$('msgs');m.innerHTML='';rebuildTi(m);
-  addSys('Masuk ke Public Chat 🎉');addSys('Pesan dikirim ke semua koneksi aktif.');
-  pubMsgs.forEach(function(x){addPubMsgUI(x.text,x.sender,x.isMe,x.time);});
-}
-function closePublicChat(){chatMode='private';setPrivateMode();if(actPid&&hist[actPid])swChatUI(actPid);else resetChatEmpty();}
-function addPubMsgUI(text,sender,isMe,time){var es=$('emSt');if(es)es.remove();var m=$('msgs'),r=document.createElement('div');r.className='mrow '+(isMe?'me':'pub');r.innerHTML='<div class="bubble">'+esc(text)+'</div><div class="mt">'+(isMe?'Kamu':esc(sender||'Anonim'))+' · '+(time||ft())+'</div>';m.insertBefore(r,$('ti')||null);m.scrollTop=m.scrollHeight;}
-
-/* ════════════════════════════════════
-   GROUP
-════════════════════════════════════ */
-function openGroupCreate(){
-  closeSB();
-  var list=$('peerSelectList');list.innerHTML='';grpSelectedPeers=[];
-  var keys=Object.keys(hist);
-  if(!keys.length){list.innerHTML='<div class="no-peers-hint">Belum ada teman terhubung.</div>';$('grpNextBtn').disabled=true;}
-  else{keys.forEach(function(pid){var h=hist[pid];var on=conn&&conn.peer===pid&&conn.open;var el=document.createElement('div');el.className='peer-select-item';el.dataset.pid=pid;el.innerHTML='<div class="psi-av" style="background:'+h.color+'22;color:'+h.color+'">'+h.av+'</div><div class="psi-name">'+esc(h.name)+'</div><div class="psi-dot '+(on?'':'off')+'"></div><div class="psi-check"></div>';el.onclick=function(){togglePeerSel(el,pid);};list.appendChild(el);});$('grpNextBtn').disabled=true;}
-  $('netWrap').style.display='none';
-  document.querySelectorAll('.grp-step').forEach(function(s){s.classList.remove('active');});$('grpStep1').classList.add('active');
-  $('grpModalTitle').innerHTML='<div class="grp-title">Buat <span>Grup</span></div><div style="font-size:10px;color:var(--txd);margin-top:2px">Pilih anggota</div>';
-  $('grpModal').classList.add('open');
-}
-function togglePeerSel(el,pid){el.classList.toggle('selected');var chk=el.querySelector('.psi-check');if(el.classList.contains('selected')){chk.textContent='✓';grpSelectedPeers.push(pid);}else{chk.textContent='';grpSelectedPeers=grpSelectedPeers.filter(function(p){return p!==pid;});}$('grpNextBtn').disabled=grpSelectedPeers.length===0;}
-function goGrpStep1(){document.querySelectorAll('.grp-step').forEach(function(s){s.classList.remove('active');});$('grpStep1').classList.add('active');}
-function goGrpStep2(){if(!grpSelectedPeers.length)return;var preview=$('grpPreviewList');preview.innerHTML='';grpSelectedPeers.forEach(function(pid){var h=hist[pid];if(!h)return;var el=document.createElement('div');el.className='mem-it';el.innerHTML='<div class="mem-av" style="background:'+h.color+'22;color:'+h.color+'">'+h.av+'</div><div class="mem-nm">'+esc(h.name)+'</div><div class="mem-d '+(conn&&conn.peer===pid?'':'off')+'"></div>';preview.appendChild(el);});$('grpSelCount').textContent=grpSelectedPeers.length;$('grpNameIn').value='';document.querySelectorAll('.grp-step').forEach(function(s){s.classList.remove('active');});$('grpStep2').classList.add('active');}
-function createGroup(){
-  var name=$('grpNameIn').value.trim()||('Grup '+(Object.keys(groups).length+1));
-  var gid='grp-'+Date.now();
-  var conns=grpSelectedPeers.map(function(pid){return conn&&conn.peer===pid?conn:null;}).filter(Boolean);
-  groups[gid]={id:gid,name:name,members:grpSelectedPeers.slice(),conns:conns,msgs:[],lastMsg:'Grup dibuat 🎉',lastTime:ft(),color:rndClr()};
-  conns.forEach(function(c){if(c.open)c.send({type:'msg',text:'Kamu dimasukkan ke grup "'+name+'" 🕸️',time:ft()});});
-  toast('🕸️ Grup "'+name+'" dibuat!');closeGrpModal();renderInbox();openSB();
-  setTimeout(function(){openGroupChat(gid);},300);
-}
-function openGroupChat(gid){
-  var g=groups[gid];if(!g)return;
-  closeSB();chatMode='group';activeGroupId=gid;
-  $('cAv').textContent='🕸️';$('cAv').style.background='rgba(255,122,26,.15)';$('cAv').style.color='var(--a)';$('cAv').style.borderRadius='12px';
-  $('cPn').textContent=g.name;$('cPs').textContent=g.members.length+' anggota';$('cSd').style.display='none';$('pubBackBtn').style.display='';$('pubBackBtn').textContent='← Keluar Grup';
-  var pb=$('pubBadge');if(pb)pb.remove();
-  if(!$('pubBadge')){var b=document.createElement('span');b.id='pubBadge';b.className='pub-badge';b.textContent='🕸️ Grup';$('chatHd').insertBefore(b,$('pubBackBtn'));}
-  $('msgs').className='msgs pub-bg';$('inArea').className='in-area pub-mode';$('msgIn').placeholder='Pesan ke grup...';$('sndBtn').disabled=false;
-  var m=$('msgs');m.innerHTML='';rebuildTi(m);
-  addSys('Grup "'+g.name+'" · '+g.members.length+' anggota');
-  g.msgs.forEach(function(x){if(x.from==='sys')addSys(x.text);else addMsg(x.text,x.from==='me'?'me':'them',x.sender,x.time);});
-}
-function renderGroupCI(gid){var old=$('ci-'+gid);if(old)old.replaceWith(buildGroupCI(gid));}
-function buildGroupCI(gid){var g=groups[gid];var el=document.createElement('div');el.className='ci'+(activeGroupId===gid&&chatMode==='group'?' act':'');el.id='ci-'+gid;el.innerHTML='<div class="ci-grp-av">🕸️</div><div class="ci-info"><div class="ci-name">'+esc(g.name)+'</div><div class="ci-prev">'+esc(g.lastMsg||'')+'</div></div><div class="ci-meta"><div class="ci-time">'+(g.lastTime||'')+'</div><div class="ci-dot"></div></div>';el.onclick=function(){openGroupChat(gid);};return el;}
-function closeGrpModal(){$('grpModal').classList.remove('open');}
-$('grpModal').addEventListener('click',function(e){if(e.target===$('grpModal'))closeGrpModal();});
-function inviteMember(){var v=$('inviteIn').value.trim();if(!v){toast('Masukkan ID!');return;}if(v===myId){toast('Tidak bisa undang diri sendiri!');return;}$('inviteIn').value='';toast('🔄 Mengundang...');var c=myPeer.connect(v,{reliable:true});c.on('open',function(){handleConn(c,null,null);if(activeGroupId&&groups[activeGroupId])groups[activeGroupId].members.push(v);toast('✅ Anggota ditambahkan!');});c.on('error',function(){toast('❌ Gagal undang.');});}
-function broadcastGroup(){if(!activeGroupId||!groups[activeGroupId])return;var g=groups[activeGroupId];var actv=g.conns.filter(function(c){return c&&c.open;});if(!actv.length){toast('Tidak ada anggota aktif!');return;}var text='📡 Broadcast dari '+(prof.name||'Host')+' · '+ft();actv.forEach(function(c){c.send({type:'msg',text:text,time:ft()});});toast('📡 Broadcast ke '+actv.length+' anggota!');}
-
-/* ════════════════════════════════════
-   NETWORK CANVAS
-════════════════════════════════════ */
-function startNetCanvas(g){var canvas=$('netCanvas');if(!canvas)return;var wrap=canvas.parentElement;canvas.width=wrap.offsetWidth||360;canvas.height=180;netNodes=[];netEdges=[];var cx=canvas.width/2,cy=canvas.height/2;netNodes.push({x:cx,y:cy,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,label:prof.av,color:'#FF7A1A',isMe:true,r:20});var peers=g?g.members:[];peers.forEach(function(pid,i){var h=hist[pid]||{av:'👤',color:'#888'};var angle=(2*Math.PI*i/Math.max(peers.length,1))-(Math.PI/2);var rad=58+Math.random()*22;netNodes.push({x:cx+Math.cos(angle)*rad,y:cy+Math.sin(angle)*rad,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,label:h.av,color:h.color,isMe:false,r:14,pid:pid});netEdges.push({a:0,b:i+1,online:conn&&conn.peer===pid&&conn.open,_t:0});});function draw(){netCanvasRAF=requestAnimationFrame(draw);var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);netNodes.forEach(function(n){n.x+=n.vx;n.y+=n.vy;if(n.x<n.r||n.x>canvas.width-n.r)n.vx*=-1;if(n.y<n.r||n.y>canvas.height-n.r)n.vy*=-1;});netEdges.forEach(function(e){var a=netNodes[e.a],b=netNodes[e.b];var gr=ctx.createLinearGradient(a.x,a.y,b.x,b.y);gr.addColorStop(0,'rgba(255,122,26,'+(e.online?.9:.25)+')');gr.addColorStop(1,'rgba(255,154,74,'+(e.online?.35:.1)+')');ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=gr;ctx.lineWidth=e.online?2.5:1;ctx.setLineDash(e.online?[]:[5,4]);ctx.stroke();ctx.setLineDash([]);if(e.online){e._t=(e._t||0)+0.016;if(e._t>1)e._t=0;var px=a.x+(b.x-a.x)*e._t,py=a.y+(b.y-a.y)*e._t;ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fillStyle='rgba(255,220,100,1)';ctx.fill();}});netNodes.forEach(function(n){var gw=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.4);gw.addColorStop(0,'rgba(255,122,26,'+(n.isMe?.32:.18)+')');gw.addColorStop(1,'rgba(255,122,26,0)');ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.4,0,Math.PI*2);ctx.fillStyle=gw;ctx.fill();ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=n.isMe?'#FF7A1A':n.color+'cc';ctx.fill();ctx.strokeStyle=n.isMe?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)';ctx.lineWidth=n.isMe?2.5:1.5;ctx.stroke();ctx.font=(n.r*1.15)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.label,n.x,n.y+1);});}if(netCanvasRAF)cancelAnimationFrame(netCanvasRAF);draw();}
-
-/* ════════════════════════════════════
-   INBOX
-════════════════════════════════════ */
-function renderInbox(){var l=$('inboxList'),keys=Object.keys(hist),gkeys=Object.keys(groups);if(!keys.length&&!gkeys.length){l.innerHTML='<div class="ib-empty"><div class="ib-empty-icon">💬</div><div><strong>Belum ada chat</strong></div><div>Hubungkan ke teman!</div></div>';return;}l.innerHTML='';gkeys.forEach(function(gid){l.appendChild(buildGroupCI(gid));});keys.forEach(function(pid){l.appendChild(buildCI(pid));});}
-function buildCI(pid){var h=hist[pid],online=conn&&conn.peer===pid&&conn.open,act=actPid===pid&&chatMode==='private';var el=document.createElement('div');el.className='ci'+(act?' act':'');el.id='ci-'+pid;el.innerHTML='<div class="ci-av" style="background:'+h.color+'22;color:'+h.color+'">'+h.av+'</div><div class="ci-info"><div class="ci-name">'+esc(h.name)+'</div><div class="ci-prev">'+esc(h.lastMsg||'')+'</div></div><div class="ci-meta"><div class="ci-time">'+(h.lastTime||'')+'</div><div class="ci-dot '+(online?'':'off')+'"></div></div>';el.onclick=function(){openFromInbox(pid);};return el;}
-function renderCI(pid){var old=$('ci-'+pid);if(old)old.replaceWith(buildCI(pid));}
-function openFromInbox(pid){closeSB();swChatUI(pid);var h=hist[pid];if(h&&(h.loc||(nearUsers[pid]&&nearUsers[pid].lat))){flyTo(pid);toast('🗺️ Peta → '+h.name);}$('sndBtn').disabled=!(conn&&conn.peer===pid&&conn.open);}
-
-/* ════════════════════════════════════
-   CONNECT MODAL
-════════════════════════════════════ */
-function connPeer(){var v=$('connIn').value.trim();if(!v){toast('Masukkan ID teman!');return;}if(v===myId){toast('Tidak bisa konek ke diri sendiri!');return;}toast('🔄 Menghubungkan...');var c=myPeer.connect(v,{reliable:true});c.on('open',function(){handleConn(c,null,null);closeModal();toast('🔗 Berhasil terhubung!');});c.on('error',function(){toast('❌ Gagal konek. Cek ID.');});}
-function addNearUser(pid,lat,lng,name,clr){if(!leafMap)return;if(nearUsers[pid]&&nearUsers[pid].marker){nearUsers[pid].marker.setLatLng([lat,lng]);nearUsers[pid].lat=lat;nearUsers[pid].lng=lng;return;}var ic=L.divIcon({html:'<div class="custom-marker" style="background:'+clr+'">👤</div>',className:'',iconSize:[32,32],iconAnchor:[16,16]});var mk=L.marker([lat,lng],{icon:ic}).addTo(leafMap).bindPopup('<b>'+esc(name)+'</b><br><small>'+pid.substring(0,16)+'...</small>').on('click',function(){if(hist[pid])openFromInbox(pid);else{$('connIn').value=pid;showModal();}});nearUsers[pid]=Object.assign(nearUsers[pid]||{},{lat:lat,lng:lng,marker:mk,name:name,color:clr});var chip=document.createElement('div');chip.className='mu-chip';chip.id='chip-'+pid;chip.innerHTML='<span style="color:'+clr+'">●</span> '+esc(name);chip.onclick=function(){if(hist[pid])openFromInbox(pid);else{$('connIn').value=pid;connPeer();}};$('mapUL').appendChild(chip);$('mapSt').textContent=Object.keys(nearUsers).length+' teman ditemukan!';}
-function showModal(){$('mId').textContent=myId||'Menunggu...';showEl('mbk');}
-function closeModal(){hideEl('mbk');}
-$('mbk').addEventListener('click',function(e){if(e.target===$('mbk'))closeModal();});
-function cpId(){if(!myId)return;if(navigator.clipboard){navigator.clipboard.writeText(myId).then(function(){toast('📋 ID disalin!');});}else{var ta=document.createElement('textarea');ta.value=myId;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 ID disalin!');}}
-
-/* ════════════════════════════════════
-   MESSAGES
-════════════════════════════════════ */
-function addMsg(text,from,nm,time){var es=$('emSt');if(es)es.remove();var m=$('msgs'),r=document.createElement('div');r.className='mrow '+from;var t=time||ft();r.innerHTML='<div class="bubble">'+esc(text)+'</div><div class="mt">'+(from==='them'?esc(nm)+' · ':'')+t+'</div>';m.insertBefore(r,$('ti')||null);m.scrollTop=m.scrollHeight;}
-function addSys(text){var es=$('emSt');if(es)es.remove();var m=$('msgs'),d=document.createElement('div');d.className='sys';d.textContent=text;m.insertBefore(d,$('ti')||null);m.scrollTop=m.scrollHeight;}
-function resetChatEmpty(){$('cAv').textContent='💬';$('cAv').style.background='#fff3e8';$('cAv').style.color='var(--a)';$('cAv').style.borderRadius='50%';$('cPn').textContent='Belum terhubung';$('cPs').textContent='Tap pin di peta atau bagikan ID';$('cSd').style.display='';$('cSd').className='chat-sd';$('sndBtn').disabled=true;var m=$('msgs');m.innerHTML='';var es=document.createElement('div');es.className='empty-s';es.id='emSt';es.innerHTML='<div class="empty-ic">🌐</div><div><strong>Temukan teman di peta</strong></div><div>Tap marker atau bagikan ID.</div><div style="margin-top:8px;font-size:10px;color:#ccc" id="myIdD">ID kamu: '+(myId||'—')+'</div>';m.insertBefore(es,$('ti')||null);}
-
-/* ════════════════════════════════════
-   RAINBOW BLUR INPUT
-════════════════════════════════════ */
-var msgIn=$('msgIn'),rbGlow=$('rbGlow'),sndBtn=$('sndBtn');
-msgIn.addEventListener('input',function(){
-  rbGlow.classList.toggle('on',msgIn.value.length>0);
-  if(chatMode==='private'&&conn&&conn.open){
-    if(!isTyping){isTyping=true;conn.send({type:'typing'});}
-    clearTimeout(typTO);typTO=setTimeout(function(){isTyping=false;if(conn&&conn.open)conn.send({type:'stop_typing'});},1500);
-  }
-});
-msgIn.addEventListener('blur',function(){if(!msgIn.value)rbGlow.classList.remove('on');});
-msgIn.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
-sndBtn.addEventListener('click',sendMsg);
-
-function sendMsg(){
-  var text=msgIn.value.trim();if(!text)return;var t=ft();
-  if(chatMode==='public'){addPubMsgUI(text,(prof.name||'Kamu'),true,t);pubMsgs.push({text:text,sender:(prof.name||'Kamu'),isMe:true,time:t});var actv=Object.keys(hist).map(function(p){return conn&&conn.peer===p?conn:null;}).filter(function(c){return c&&c.open;});actv.forEach(function(c){c.send({type:'pub_msg',text:text,sender:(prof.name||'Anonim'),time:t});});if(!actv.length)addSys('(Belum ada koneksi aktif)');}
-  else if(chatMode==='group'&&activeGroupId){var g=groups[activeGroupId];addMsg(text,'me','Kamu',t);g.msgs.push({from:'me',text:text,time:t,sender:prof.name||'Kamu'});g.lastMsg=text;g.lastTime=t;g.conns.forEach(function(c){if(c&&c.open)c.send({type:'grp_msg',groupId:activeGroupId,text:text,sender:(prof.name||'Anonim'),time:t});});renderGroupCI(activeGroupId);}
-  else{if(!conn||!conn.open){toast('Belum terhubung!');return;}conn.send({type:'msg',text:text,time:t});addMsg(text,'me','Kamu',t);if(hist[conn.peer]){hist[conn.peer].msgs.push({from:'me',text:text,time:t});hist[conn.peer].lastMsg=text;hist[conn.peer].lastTime=t;renderCI(conn.peer);}isTyping=false;clearTimeout(typTO);if(conn&&conn.open)conn.send({type:'stop_typing'});}
-  msgIn.value='';rbGlow.classList.remove('on');
-}
-function showTyp(){$('ti').className='ti on';$('msgs').scrollTop=9999;}
-function hideTyp(){$('ti').className='ti';}
-
-/* ════════════════════════════════════
-   INIT — CHECK SESSION FIRST
-════════════════════════════════════ */
+// Apply saved theme
 (function(){
-  // Apply saved theme
-  var th=localStorage.getItem('pt')||'dark';
-  document.documentElement.setAttribute('data-theme',th);
-  if($('curTheme'))$('curTheme').textContent=TN[th]||th;
-  setTimeout(function(){var sw=document.querySelector('.tsw[data-t="'+th+'"]');if(sw){document.querySelectorAll('.tsw').forEach(function(x){x.classList.remove('sel');});sw.classList.add('sel');}},80);
+  var th = localStorage.getItem('pt') || 'dark';
+  document.documentElement.setAttribute('data-theme', th);
 
-  // Check remembered session
-  var sess=getSession();
-  if(sess){
-    var users=getUsers();var u=users[sess.user];
-    if(u){
-      // Valid session → go straight to app
-      hideEl('loadOv');
-      startApp({name:u.name,av:u.av,stat:u.stat||'Aktif di Ping'});
-      return;
-    } else { clearSession(); }
-  }
-
-  // No session → show landing
-  hideEl('loadOv');
-  showEl('landingPage');
-})();
-
-/* ════════════════════════════════════
-   ABOUT PAGE — LOGO SOUND EASTER EGG
-════════════════════════════════════ */
-var abAudio = null;
-var abPlaying = false;
-
-function toggleAboutSound(){
-  var wrap = $('abLogoWrap');
-  var dot  = $('abLogoDot');
-  var bar  = $('abSoundBar');
-  var hint = $('abPlayHintTx');
-
-  if(!abAudio){
-    abAudio = new Audio('arabic.mp3');
-    abAudio.loop = true;
-    abAudio.onended = function(){};
-    abAudio.onerror = function(){
-      toast('❌ File arabic.mp3 tidak ditemukan di folder yang sama.');
-      abPlaying = false;
-      wrap.classList.remove('playing');
-      dot.classList.remove('playing');
-      bar.classList.remove('on');
-      hint.textContent = 'Tap logo untuk surprise 🎵';
-    };
-  }
-
-  if(!abPlaying){
-    var playPromise = abAudio.play();
-    if(playPromise !== undefined){
-      playPromise.then(function(){
-        abPlaying = true;
-        wrap.classList.add('playing');
-        dot.classList.add('playing');
-        bar.classList.add('on');
-        hint.textContent = '▶ Sedang diputar — tap untuk stop';
-        toast('🎵 Surprise!');
-      }).catch(function(){
-        toast('❌ Tidak bisa memutar audio.');
-      });
+  // If user already has a valid session, redirect to page.html directly
+  var SESSION_KEY = 'ping_session_v1';
+  var USERS_KEY   = 'ping_users_v1';
+  try {
+    var sess  = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    var users = JSON.parse(localStorage.getItem(USERS_KEY)   || '{}');
+    if (sess && users[sess.user]) {
+      window.location.replace('page.html');
     }
-  } else {
-    abAudio.pause();
-    abAudio.currentTime = 0;
-    abPlaying = false;
-    wrap.classList.remove('playing');
-    dot.classList.remove('playing');
-    bar.classList.remove('on');
-    hint.textContent = 'Tap logo untuk surprise 🎵';
-    toast('⏹ Audio dihentikan.');
-  }
-}
-
-window.addEventListener('beforeunload',function(){
-  try{var s=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');if(myId)delete s[myId];localStorage.setItem(DISC_KEY,JSON.stringify(s));}catch(e){}
-  if(discInterval)clearInterval(discInterval);
-});
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
