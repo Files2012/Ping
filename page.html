@@ -379,6 +379,110 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg2);border:1px solid var(--bd);border-radius:50px;padding:10px 20px;font-size:12px;color:var(--tx);z-index:9000;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
 .custom-marker{width:32px;height:32px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.4);cursor:pointer;}
+
+/* ── INPUT EXTRAS (media + voice) ── */
+.in-area{position:relative;}
+.in-extras{display:flex;gap:4px;align-items:center;flex-shrink:0;}
+.ib{width:36px;height:36px;border-radius:50%;background:none;border:1.5px solid #e0e2e8;color:#888;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;position:relative;z-index:2;}
+.ib:hover{border-color:var(--a);color:var(--a);background:rgba(255,122,26,.08);}
+.pub-mode .ib{border-color:var(--bd);color:var(--txd);}
+.pub-mode .ib:hover{border-color:var(--a);color:var(--a);background:var(--adim);}
+/* voice recording active */
+.ib.recording{background:rgba(255,60,60,.15);border-color:#ff3c3c;color:#ff3c3c;animation:recPulse .8s ease-in-out infinite;}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,60,60,.4)}50%{box-shadow:0 0 0 8px rgba(255,60,60,0)}}
+/* voice rec timer */
+.rec-timer{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#ff3c3c;color:#fff;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;white-space:nowrap;pointer-events:none;display:none;}
+.ib.recording .rec-timer{display:block;}
+
+/* ── VOICE NOTE BUBBLE ── */
+.vn-bubble{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:18px;
+  min-width:160px;max-width:240px;
+  cursor:pointer;
+}
+.me .vn-bubble{background:var(--a);border-bottom-right-radius:4px;}
+.them .vn-bubble{background:#fff;border:1px solid #ebebeb;border-bottom-left-radius:4px;}
+.pub .vn-bubble{background:#1e2030;border:1px solid rgba(255,255,255,.1);border-bottom-left-radius:4px;}
+.vn-play{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);border:none;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;}
+.them .vn-play{background:rgba(255,122,26,.15);color:var(--a);}
+.vn-play:hover{background:rgba(255,255,255,.4);}
+.them .vn-play:hover{background:rgba(255,122,26,.3);}
+.vn-bars{display:flex;align-items:flex-end;gap:2px;flex:1;height:20px;}
+.vn-bar{flex:1;background:rgba(255,255,255,.6);border-radius:2px;transition:height .1s;}
+.them .vn-bar{background:var(--a);}
+.pub .vn-bar{background:rgba(255,154,74,.7);}
+.vn-dur{font-size:10px;color:rgba(255,255,255,.85);white-space:nowrap;flex-shrink:0;}
+.them .vn-dur{color:var(--a);}
+
+/* ── MEDIA BUBBLE ── */
+.media-bubble{
+  border-radius:14px;overflow:hidden;cursor:pointer;
+  max-width:220px;position:relative;
+  border:2px solid transparent;transition:border-color .2s;
+}
+.me .media-bubble{border-color:rgba(255,255,255,.2);}
+.them .media-bubble{border-color:#e8e8e8;}
+.pub .media-bubble{border-color:rgba(255,255,255,.15);}
+.media-bubble img,.media-bubble video{
+  display:block;width:100%;max-height:200px;object-fit:cover;
+}
+.media-bubble video{background:#000;}
+.media-cap{font-size:11px;padding:5px 10px 6px;background:rgba(0,0,0,.3);color:#fff;position:absolute;bottom:0;left:0;right:0;}
+/* upload progress */
+.media-progress{
+  position:absolute;inset:0;background:rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.media-prog-bar{width:70%;height:4px;background:rgba(255,255,255,.2);border-radius:4px;}
+.media-prog-fill{height:100%;background:#fff;border-radius:4px;transition:width .2s;}
+
+/* ── GROUP PROFILE PANEL ── */
+.grp-profile-panel{
+  position:fixed;top:0;right:0;bottom:0;
+  width:min(300px,90vw);
+  background:var(--bg2);border-left:1px solid var(--bd);
+  z-index:800;transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.grp-profile-panel.open{transform:translateX(0);}
+.gpp-head{
+  padding:18px 18px 14px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.gpp-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+.gpp-x{margin-left:auto;background:none;border:none;color:var(--txd);font-size:20px;cursor:pointer;padding:4px;border-radius:8px;transition:color .2s,background .2s;}
+.gpp-x:hover{color:var(--tx);background:var(--bg3);}
+.gpp-body{flex:1;overflow-y:auto;padding:14px;}
+.gpp-banner{
+  background:linear-gradient(135deg,var(--adim),transparent);
+  border:1px solid var(--aglow);border-radius:18px;
+  padding:20px;text-align:center;margin-bottom:14px;
+}
+.gpp-icon{font-size:44px;margin-bottom:8px;}
+.gpp-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.gpp-count{font-size:11px;color:var(--txd);}
+.gpp-section{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.7px;font-weight:600;padding:0 0 8px;}
+.gpp-member{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg3);margin-bottom:5px;}
+.gpp-mav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.gpp-mname{font-size:13px;font-weight:600;flex:1;}
+.gpp-mstat{font-size:10px;color:var(--txd);margin-top:1px;}
+.gpp-mdot{width:7px;height:7px;border-radius:50%;background:#3ddc84;flex-shrink:0;}.gpp-mdot.off{background:#444;}
+/* overlay for GPP */
+.gpp-ov{position:fixed;inset:0;z-index:799;display:none;}
+.gpp-ov.open{display:block;}
+
+/* ── LIGHTBOX ── */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+.lightbox.open{display:flex;}
+.lightbox img,.lightbox video{max-width:96vw;max-height:88dvh;border-radius:12px;object-fit:contain;}
+.lightbox-x{position:absolute;top:16px;right:18px;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:22px;cursor:pointer;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* chat header tap area */
+.chat-hd-info{flex:1;cursor:pointer;min-width:0;border-radius:8px;padding:2px 4px;transition:background .15s;}
+.chat-hd-info:hover{background:rgba(0,0,0,.05);}
+
 @media(min-width:600px){.main{flex-direction:row;}.map-sec{flex:0 0 45%;}.chat-sec{flex:1;}}
 </style>
 </head>
@@ -573,7 +677,10 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
     <div class="chat-sec" id="chatSec">
       <div class="chat-hd" id="chatHd">
         <div class="chat-av" id="cAv" style="background:#fff3e8;color:var(--a)">💬</div>
-        <div><div class="chat-pn" id="cPn">Belum terhubung</div><div class="chat-ps" id="cPs">Tap pin di peta atau bagikan ID</div></div>
+        <div class="chat-hd-info" onclick="onChatHdTap()">
+          <div class="chat-pn" id="cPn">Belum terhubung</div>
+          <div class="chat-ps" id="cPs">Tap pin di peta atau bagikan ID</div>
+        </div>
         <div class="chat-sd" id="cSd"></div>
         <button class="pub-back-btn" id="pubBackBtn" onclick="closePublicChat()">← Keluar</button>
       </div>
@@ -587,6 +694,17 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
       </div>
       <div class="ti" id="ti"><div class="td"></div><div class="td"></div><div class="td"></div></div>
       <div class="in-area" id="inArea">
+        <!-- hidden file input -->
+        <input type="file" id="mediaFileIn" accept="image/*,video/*" style="display:none" onchange="onMediaFile(this)"/>
+        <div class="in-extras">
+          <!-- Media attach -->
+          <button class="ib" id="mediaBtn" onclick="$('mediaFileIn').click()" title="Kirim gambar / video">📎</button>
+          <!-- Voice note -->
+          <button class="ib" id="voiceBtn" onmousedown="startRec()" ontouchstart="startRec(event)" onmouseup="stopRec()" ontouchend="stopRec()" title="Tahan untuk rekam suara">
+            🎙️
+            <span class="rec-timer" id="recTimer">0:00</span>
+          </button>
+        </div>
         <div class="in-wrap"><div class="rb-glow" id="rbGlow"></div><input class="in" id="msgIn" placeholder="Kirim pesan..." maxlength="500" autocomplete="off"/></div>
         <button class="snd" id="sndBtn" disabled>➤</button>
       </div>
@@ -637,6 +755,26 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- GROUP PROFILE PANEL -->
+  <div class="gpp-ov" id="gppOv" onclick="closeGPP()"></div>
+  <div class="grp-profile-panel" id="grpProfilePanel">
+    <div class="gpp-head">
+      <span style="font-size:18px">🕸️</span>
+      <div class="gpp-title">Info Grup</div>
+      <button class="gpp-x" onclick="closeGPP()">✕</button>
+    </div>
+    <div class="gpp-body" id="gppBody">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-x" onclick="closeLightbox()">✕</button>
+    <img id="lbImg" src="" style="display:none"/>
+    <video id="lbVid" controls style="display:none"></video>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -755,15 +893,182 @@ function saveProf(){var n=$('pName').value.trim(),s=$('pStatus').value.trim();if
 function initMap(){if(mapDone||typeof L==='undefined')return;mapDone=true;leafMap=L.map('map',{zoomControl:false,attributionControl:false});L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(leafMap);L.control.zoom({position:'bottomright'}).addTo(leafMap);if(!navigator.geolocation){leafMap.setView([-6.2088,106.8456],12);$('mapSt').textContent='Lokasi tidak aktif';return}navigator.geolocation.getCurrentPosition(function(pos){myLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};leafMap.setView([myLoc.lat,myLoc.lng],14);$('mapSt').textContent='Kamu ada di sini';var ic=L.divIcon({html:'<div class="custom-marker" style="background:var(--a)">'+prof.av+'</div>',className:'',iconSize:[32,32],iconAnchor:[16,16]});L.marker([myLoc.lat,myLoc.lng],{icon:ic}).addTo(leafMap).bindPopup('<b>'+(prof.name||'Kamu')+'</b>')},function(){leafMap.setView([-6.2088,106.8456],12);$('mapSt').textContent='Aktifkan lokasi'},{enableHighAccuracy:true})}
 function flyTo(pid){var u=nearUsers[pid];if(!u||!leafMap)return;leafMap.flyTo([u.lat,u.lng],16,{animate:true,duration:1.2});setTimeout(function(){if(u.marker)u.marker.openPopup()},1300)}
 
-/* ═══ DISCOVERY ═══ */
+/* ═══ DISCOVERY (localStorage — same device/browser only) ═══ */
 function discWrite(){if(!myId)return;try{var s=JSON.parse(localStorage.getItem(DISC)||'{}');s[myId]={name:prof.name||'Anonim',av:prof.av,ts:Date.now()};localStorage.setItem(DISC,JSON.stringify(s))}catch(e){}}
-function discScan(){if(!myPeer||!myId)return;try{var s=JSON.parse(localStorage.getItem(DISC)||'{}');var now=Date.now();var found=[];Object.keys(s).forEach(function(pid){var e=s[pid];if(now-e.ts>120000){delete s[pid];return}if(pid===myId)return;found.push(pid);var last=discConn[pid]||0;if(!hist[pid]&&now-last>20000){discConn[pid]=now;var c=myPeer.connect(pid,{reliable:true});c.on('open',function(){handleConn(c,e.name,e.av)});c.on('error',function(){})}});localStorage.setItem(DISC,JSON.stringify(s));$('discCount').textContent=found.filter(function(p){return !hist[p]}).length>0?' · '+found.filter(function(p){return !hist[p]}).length+' ditemukan':''}catch(e){}}
+function discScan(){if(!myPeer||!myId)return;try{var s=JSON.parse(localStorage.getItem(DISC)||'{}');var now=Date.now();var found=[];Object.keys(s).forEach(function(pid){var e=s[pid];if(now-e.ts>120000){delete s[pid];return}if(pid===myId)return;found.push(pid);var last=discConn[pid]||0;if(!hist[pid]&&now-last>20000){discConn[pid]=now;autoConnDisc(pid,e.name,e.av)}});localStorage.setItem(DISC,JSON.stringify(s));$('discCount').textContent=found.filter(function(p){return !hist[p]}).length>0?' · '+found.filter(function(p){return !hist[p]}).length+' ditemukan':''}catch(e){}}
+function autoConnDisc(pid,name,av){if(!myPeer||!myPeer.id)return;try{var c=myPeer.connect(pid,{reliable:true,serialization:'json'});c.on('open',function(){handleConn(c,name,av)});c.on('error',function(){})}catch(ex){}}
 function startDisc(){discWrite();discScan();discInterval=setInterval(function(){discWrite();discScan()},7000)}
 
-/* ═══ PEER ═══ */
-function initPeer(){if(typeof Peer==='undefined')return;myPeer=new Peer(undefined,{host:'0.peerjs.com',port:443,secure:true,path:'/'});myPeer.on('open',function(id){myId=id;$('badgeId').textContent=id.substring(0,14)+'...';$('mId').textContent=id;$('myIdD').textContent='ID kamu: '+id;toast('✅ Halo, '+prof.name+'! Terhubung ke Ping.');startDisc();setTimeout(function(){if(!connPid)showModal()},1200)});myPeer.on('connection',function(c){handleConn(c,null,null);toast('📩 Koneksi masuk!')});myPeer.on('error',function(e){toast('❌ Error: '+e.type)})}
+/* ═══ PEER — sistem robust dari MorseLink ═══ */
+function genPingId(){
+  var c='abcdefghijkmnpqrstuvwxyz23456789';
+  var id='pg-';
+  for(var i=0;i<8;i++)id+=c[Math.floor(Math.random()*c.length)];
+  return id;
+}
 
-function handleConn(c,sN,sA){var iN=!hist[c.peer];var name=iN?(sN||rndN()):hist[c.peer].name;var clr=iN?rndC():hist[c.peer].color;var av=iN?(sA||'👤'):hist[c.peer].av;if(iN)hist[c.peer]={name:name,color:clr,av:av,msgs:[],lastMsg:'Terhubung 🎉',lastTime:ft(),loc:null};conn=c;connPid=c.peer;actPid=c.peer;if(chatMode!=='public'&&chatMode!=='group')swChatUI(c.peer);if(c.open)c.send({type:'profile',name:prof.name,av:prof.av});c.on('data',function(d){var h=hist[c.peer];if(!h)return;if(d.type==='profile'){h.name=d.name||h.name;h.av=d.av||h.av;if(actPid===c.peer&&chatMode==='private'){$('cPn').textContent=h.name;$('cAv').textContent=h.av}renderCI(c.peer)}else if(d.type==='msg'){hideTyp();var t=d.time||ft();h.msgs.push({from:'them',text:d.text,time:t});h.lastMsg=d.text;h.lastTime=t;if(chatMode==='private'&&actPid===c.peer)addMsg(d.text,'them',h.name,t);renderCI(c.peer)}else if(d.type==='typing'){if(chatMode==='private'&&actPid===c.peer)showTyp()}else if(d.type==='stop_typing'){if(chatMode==='private'&&actPid===c.peer)hideTyp()}else if(d.type==='presence'&&d.lat&&d.lng){h.loc={lat:d.lat,lng:d.lng};nearUsers[c.peer]=nearUsers[c.peer]||{};nearUsers[c.peer].lat=d.lat;nearUsers[c.peer].lng=d.lng;addNearUser(c.peer,d.lat,d.lng,h.name,h.color)}else if(d.type==='pub_msg'){addPubMsgUI(d.text,d.sender,false,d.time)}else if(d.type==='grp_msg'&&d.gid&&groups[d.gid]){var g=groups[d.gid];g.msgs.push({from:'them',text:d.text,time:d.time||ft(),sender:d.sender});g.lastMsg=d.text;g.lastTime=d.time||ft();if(activeGid===d.gid&&chatMode==='group')addMsg(d.text,'them',d.sender,d.time);renderGCI(d.gid)}});c.on('close',function(){var h=hist[c.peer];if(h){h.msgs.push({from:'sys',text:'Terputus 💔',time:ft()});h.lastMsg='Terputus 💔'}if(chatMode==='private'&&actPid===c.peer){addSys('Koneksi terputus 💔');$('cSd').className='chat-sd';$('sndBtn').disabled=true}conn=null;connPid=null;renderCI(c.peer)});c.on('error',function(){conn=null});hist[c.peer].msgs.push({from:'sys',text:'Terhubung dengan '+name+' 🎉',time:ft()});renderCI(c.peer);if(myLoc&&c.open)c.send({type:'presence',lat:myLoc.lat,lng:myLoc.lng})}
+function initPeer(){
+  if(typeof Peer==='undefined'){toast('❌ PeerJS tidak tersedia');return;}
+  var ownId=genPingId();
+
+  function tryCreate(ownId){
+    myPeer=new Peer(ownId,{
+      host:'0.peerjs.com',
+      port:443,
+      path:'/',
+      secure:true,
+      debug:0,
+      config:{
+        iceServers:[
+          {urls:'stun:stun.l.google.com:19302'},
+          {urls:'stun:stun1.l.google.com:19302'},
+          {urls:'stun:global.stun.twilio.com:3478'}
+        ]
+      }
+    });
+
+    myPeer.on('open',function(id){
+      myId=id;
+      $('badgeId').textContent=id;
+      $('mId').textContent=id;
+      $('myIdD').textContent='ID kamu: '+id;
+      toast('✅ Online! ID: '+id);
+      startDisc();
+      setTimeout(function(){if(!connPid)showModal()},1500);
+    });
+
+    myPeer.on('connection',function(c){
+      // Setup connection using JSON serialization
+      handleConn(c,null,null);
+      toast('📩 Koneksi masuk dari '+c.peer.substring(0,12)+'...');
+    });
+
+    myPeer.on('error',function(e){
+      if(e.type==='unavailable-id'){
+        // ID collision — try a new one
+        try{myPeer.destroy()}catch(ex){}
+        setTimeout(function(){tryCreate(genPingId())},500);
+        return;
+      }
+      if(e.type==='peer-unavailable'){
+        toast('❌ ID tidak ditemukan / offline');
+        return;
+      }
+      if(e.type==='network'||e.type==='server-error'){
+        toast('⚠️ Koneksi server terputus, mencoba reconnect...');
+        setTimeout(function(){
+          try{if(myPeer&&myPeer.disconnected)myPeer.reconnect();}catch(ex){}
+        },2000);
+        return;
+      }
+      toast('❌ Error P2P: '+e.type);
+    });
+
+    myPeer.on('disconnected',function(){
+      setTimeout(function(){
+        try{if(myPeer&&!myPeer.destroyed)myPeer.reconnect();}catch(ex){}
+      },2000);
+    });
+  }
+
+  tryCreate(ownId);
+}
+
+/* parse incoming data — support both object and JSON string (MorseLink style) */
+function parseData(raw){
+  if(typeof raw==='string'){try{return JSON.parse(raw)}catch(e){return null}}
+  return raw;
+}
+
+function handleConn(c,sN,sA){
+  // Dedupe: if already have open conn to this peer, ignore
+  if(hist[c.peer]&&conn&&conn.peer===c.peer&&conn.open){return;}
+
+  var iN=!hist[c.peer];
+  var name=iN?(sN||rndN()):hist[c.peer].name;
+  var clr=iN?rndC():hist[c.peer].color;
+  var av=iN?(sA||'👤'):hist[c.peer].av;
+  if(iN)hist[c.peer]={name:name,color:clr,av:av,msgs:[],lastMsg:'Terhubung 🎉',lastTime:ft(),loc:null};
+
+  conn=c;connPid=c.peer;actPid=c.peer;
+  if(chatMode!=='public'&&chatMode!=='group')swChatUI(c.peer);
+
+  /* Wait for open before sending — same pattern as MorseLink */
+  function afterOpen(){
+    // Enable send button
+    if(actPid===c.peer)$('sndBtn').disabled=false;
+    // Share profile
+    try{c.send(JSON.stringify({type:'profile',name:prof.name,av:prof.av}))}catch(ex){}
+    // Share location
+    if(myLoc){
+      setTimeout(function(){
+        try{c.send(JSON.stringify({type:'presence',lat:myLoc.lat,lng:myLoc.lng}))}catch(ex){}
+      },800);
+    }
+  }
+
+  if(c.open){afterOpen();}
+  else{c.on('open',function(){afterOpen();});}
+
+  c.on('data',function(raw){
+    var d=parseData(raw);
+    if(!d)return;
+    var h=hist[c.peer];if(!h)return;
+
+    if(d.type==='profile'){
+      h.name=d.name||h.name;h.av=d.av||h.av;
+      if(actPid===c.peer&&chatMode==='private'){$('cPn').textContent=h.name;$('cAv').textContent=h.av}
+      renderCI(c.peer);
+
+    }else if(d.type==='msg'){
+      hideTyp();var t=d.time||ft();
+      h.msgs.push({from:'them',text:d.text,time:t});h.lastMsg=d.text;h.lastTime=t;
+      if(chatMode==='private'&&actPid===c.peer)addMsg(d.text,'them',h.name,t);
+      renderCI(c.peer);
+
+    }else if(d.type==='typing'){
+      if(chatMode==='private'&&actPid===c.peer)showTyp();
+
+    }else if(d.type==='stop_typing'){
+      if(chatMode==='private'&&actPid===c.peer)hideTyp();
+
+    }else if(d.type==='presence'&&d.lat&&d.lng){
+      h.loc={lat:d.lat,lng:d.lng};
+      nearUsers[c.peer]=nearUsers[c.peer]||{};
+      nearUsers[c.peer].lat=d.lat;nearUsers[c.peer].lng=d.lng;
+      addNearUser(c.peer,d.lat,d.lng,h.name,h.color);
+
+    }else if(d.type==='pub_msg'){
+      addPubMsgUI(d.text,d.sender,false,d.time);
+
+    }else if(d.type==='grp_msg'&&d.gid&&groups[d.gid]){
+      var g=groups[d.gid];
+      g.msgs.push({from:'them',text:d.text,time:d.time||ft(),sender:d.sender});
+      g.lastMsg=d.text;g.lastTime=d.time||ft();
+      if(activeGid===d.gid&&chatMode==='group')addMsg(d.text,'them',d.sender,d.time);
+      renderGCI(d.gid);
+
+    }else if(d.type==='media_chunk'){onMediaChunk(d);
+    }else if(d.type==='vn_chunk'){onVNChunk(d);}
+  });
+
+  c.on('close',function(){
+    var h=hist[c.peer];
+    if(h){h.msgs.push({from:'sys',text:'Terputus 💔',time:ft()});h.lastMsg='Terputus 💔';}
+    if(chatMode==='private'&&actPid===c.peer){
+      addSys('Koneksi terputus 💔');
+      $('cSd').className='chat-sd';
+      $('sndBtn').disabled=true;
+    }
+    conn=null;connPid=null;
+    renderCI(c.peer);
+  });
+
+  c.on('error',function(){conn=null;});
+
+  hist[c.peer].msgs.push({from:'sys',text:'Terhubung dengan '+name+' 🎉',time:ft()});
+  renderCI(c.peer);
+}
 
 /* ═══ CHAT UI ═══ */
 function swChatUI(pid){var h=hist[pid];if(!h)return;chatMode='private';activeGid=null;actPid=pid;setPriv();$('cPn').textContent=h.name;$('cPs').textContent=pid.substring(0,22)+'...';$('cSd').className='chat-sd'+(conn&&conn.peer===pid?' on':'');$('cSd').style.display='';$('cAv').textContent=h.av;$('cAv').style.background=h.color+'22';$('cAv').style.color=h.color;$('cAv').style.borderRadius='50%';$('sndBtn').disabled=!(conn&&conn.peer===pid&&conn.open);var m=$('msgs');m.innerHTML='';mkTi(m);h.msgs.forEach(function(x){if(x.from==='sys')addSys(x.text);else addMsg(x.text,x.from,h.name,x.time)})}
@@ -804,7 +1109,27 @@ function showModal(){$('mId').textContent=myId||'Menunggu...';show('mbk')}
 function closeModal(){hide('mbk')}
 $('mbk').addEventListener('click',function(e){if(e.target===$('mbk'))closeModal()});
 function cpId(){if(!myId)return;if(navigator.clipboard){navigator.clipboard.writeText(myId).then(function(){toast('📋 ID disalin!')})}else{var ta=document.createElement('textarea');ta.value=myId;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 ID disalin!')}}
-function connPeer(){var v=$('connIn').value.trim();if(!v){toast('Masukkan ID teman!');return}if(v===myId){toast('Tidak bisa konek ke diri sendiri!');return}toast('🔄 Menghubungkan...');var c=myPeer.connect(v,{reliable:true});c.on('open',function(){handleConn(c,null,null);closeModal();toast('🔗 Berhasil terhubung!')});c.on('error',function(){toast('❌ Gagal konek. Cek ID.')})}
+function connPeer(){
+  var v=$('connIn').value.trim();
+  if(!v){toast('Masukkan ID teman!');return}
+  if(!myPeer||!myPeer.id){toast('Belum siap, tunggu sebentar');return}
+  if(v===myId){toast('Tidak bisa konek ke diri sendiri!');return}
+  toast('🔄 Menghubungkan ke '+v+'...');
+  try{
+    var c=myPeer.connect(v,{reliable:true,serialization:'json'});
+    // timeout 30s
+    var to=setTimeout(function(){
+      if(!c.open){try{c.close()}catch(ex){}toast('❌ Timeout — '+v+' tidak merespons. Coba lagi.');}
+    },30000);
+    c.on('open',function(){
+      clearTimeout(to);
+      handleConn(c,null,null);
+      closeModal();
+      toast('🔗 Berhasil terhubung dengan '+v.substring(0,12)+'!');
+    });
+    c.on('error',function(e){clearTimeout(to);toast('❌ Gagal konek: '+e.type+'. Cek ID.');});
+  }catch(e){toast('❌ Error: '+e.message);}
+}
 
 /* messages */
 function addMsg(text,from,nm,time){var es=$('emSt');if(es)es.remove();var m=$('msgs'),r=document.createElement('div');r.className='mrow '+from;var t=time||ft();r.innerHTML='<div class="bubble">'+esc(text)+'</div><div class="mt">'+(from==='them'?esc(nm)+' · ':'')+t+'</div>';m.insertBefore(r,$('ti')||null);m.scrollTop=m.scrollHeight}
@@ -812,19 +1137,258 @@ function addSys(text){var es=$('emSt');if(es)es.remove();var m=$('msgs'),d=docum
 
 /* rainbow + typing */
 var msgIn=$('msgIn'),rbGlow=$('rbGlow'),sndBtn=$('sndBtn');
-msgIn.addEventListener('input',function(){rbGlow.classList.toggle('on',msgIn.value.length>0);if(chatMode==='private'&&conn&&conn.open){if(!isTyping){isTyping=true;conn.send({type:'typing'})}clearTimeout(typTO);typTO=setTimeout(function(){isTyping=false;if(conn&&conn.open)conn.send({type:'stop_typing'})},1500)}});
+msgIn.addEventListener('input',function(){
+  rbGlow.classList.toggle('on',msgIn.value.length>0);
+  if(chatMode==='private'&&conn&&conn.open){
+    if(!isTyping){isTyping=true;try{conn.send(JSON.stringify({type:'typing'}))}catch(ex){}}
+    clearTimeout(typTO);
+    typTO=setTimeout(function(){isTyping=false;if(conn&&conn.open)try{conn.send(JSON.stringify({type:'stop_typing'}))}catch(ex){}},1500);
+  }
+});
 msgIn.addEventListener('blur',function(){if(!msgIn.value)rbGlow.classList.remove('on')});
 msgIn.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
 sndBtn.addEventListener('click',sendMsg);
-function sendMsg(){var text=msgIn.value.trim();if(!text)return;var t=ft();
-  if(chatMode==='public'){addPubMsgUI(text,(prof.name||'Kamu'),true,t);pubMsgs.push({text:text,sender:(prof.name||'Kamu'),isMe:true,time:t});var actv=Object.keys(hist).map(function(p){return conn&&conn.peer===p?conn:null}).filter(function(c){return c&&c.open});actv.forEach(function(c){c.send({type:'pub_msg',text:text,sender:(prof.name||'Anonim'),time:t})});if(!actv.length)addSys('(Belum ada koneksi aktif)')}
-  else if(chatMode==='group'&&activeGid){var g=groups[activeGid];addMsg(text,'me','Kamu',t);g.msgs.push({from:'me',text:text,time:t,sender:prof.name||'Kamu'});g.lastMsg=text;g.lastTime=t;g.conns.forEach(function(c){if(c&&c.open)c.send({type:'grp_msg',gid:activeGid,text:text,sender:(prof.name||'Anonim'),time:t})});renderGCI(activeGid)}
-  else{if(!conn||!conn.open){toast('Belum terhubung!');return}conn.send({type:'msg',text:text,time:t});addMsg(text,'me','Kamu',t);if(hist[conn.peer]){hist[conn.peer].msgs.push({from:'me',text:text,time:t});hist[conn.peer].lastMsg=text;hist[conn.peer].lastTime=t;renderCI(conn.peer)}isTyping=false;clearTimeout(typTO);if(conn&&conn.open)conn.send({type:'stop_typing'})}
-  msgIn.value='';rbGlow.classList.remove('on')}
+function jsend(c,obj){try{c.send(JSON.stringify(obj))}catch(ex){toast('❌ Gagal kirim')}}
+function sendMsg(){
+  var text=msgIn.value.trim();if(!text)return;var t=ft();
+  if(chatMode==='public'){
+    addPubMsgUI(text,(prof.name||'Kamu'),true,t);
+    pubMsgs.push({text:text,sender:(prof.name||'Kamu'),isMe:true,time:t});
+    var actv=Object.keys(hist).map(function(p){return conn&&conn.peer===p?conn:null}).filter(function(c){return c&&c.open});
+    actv.forEach(function(c){jsend(c,{type:'pub_msg',text:text,sender:(prof.name||'Anonim'),time:t})});
+    if(!actv.length)addSys('(Belum ada koneksi aktif)');
+  }else if(chatMode==='group'&&activeGid){
+    var g=groups[activeGid];
+    addMsg(text,'me','Kamu',t);
+    g.msgs.push({from:'me',text:text,time:t,sender:prof.name||'Kamu'});
+    g.lastMsg=text;g.lastTime=t;
+    g.conns.forEach(function(c){if(c&&c.open)jsend(c,{type:'grp_msg',gid:activeGid,text:text,sender:(prof.name||'Anonim'),time:t})});
+    renderGCI(activeGid);
+  }else{
+    if(!conn||!conn.open){toast('Belum terhubung!');return}
+    jsend(conn,{type:'msg',text:text,time:t});
+    addMsg(text,'me','Kamu',t);
+    if(hist[conn.peer]){hist[conn.peer].msgs.push({from:'me',text:text,time:t});hist[conn.peer].lastMsg=text;hist[conn.peer].lastTime=t;renderCI(conn.peer)}
+    isTyping=false;clearTimeout(typTO);
+    if(conn&&conn.open)jsend(conn,{type:'stop_typing'});
+  }
+  msgIn.value='';rbGlow.classList.remove('on');
+}
 function showTyp(){$('ti').className='ti on';$('msgs').scrollTop=9999}
 function hideTyp(){$('ti').className='ti'}
 
-/* about sound */
+/* ═══ GROUP PROFILE PANEL ═══ */
+function openGPP(){
+  if(chatMode!=='group'||!activeGid||!groups[activeGid])return;
+  var g=groups[activeGid];
+  var body=$('gppBody');
+  // Banner
+  var html='<div class="gpp-banner"><div class="gpp-icon">🕸️</div><div class="gpp-name">'+esc(g.name)+'</div><div class="gpp-count">'+(g.members.length+1)+' anggota</div></div>';
+  html+='<div class="gpp-section">Anggota</div>';
+  // Me
+  html+='<div class="gpp-member"><div class="gpp-mav" style="background:rgba(255,122,26,.2)">'+prof.av+'</div><div><div class="gpp-mname">'+(prof.name||'Kamu')+' <span style="color:var(--a);font-size:10px">(Kamu)</span></div><div class="gpp-mstat">'+prof.stat+'</div></div><div class="gpp-mdot"></div></div>';
+  g.members.forEach(function(pid){
+    var h=hist[pid];if(!h)return;
+    var on=conn&&conn.peer===pid&&conn.open;
+    html+='<div class="gpp-member"><div class="gpp-mav" style="background:'+h.color+'22;color:'+h.color+'">'+h.av+'</div><div><div class="gpp-mname">'+esc(h.name)+'</div><div class="gpp-mstat">'+(on?'🟢 Online':'⚫ Offline')+'</div></div><div class="gpp-mdot '+(on?'':'off')+'"></div></div>';
+  });
+  body.innerHTML=html;
+  $('grpProfilePanel').classList.add('open');
+  $('gppOv').classList.add('open');
+}
+function closeGPP(){
+  $('grpProfilePanel').classList.remove('open');
+  $('gppOv').classList.remove('open');
+}
+function onChatHdTap(){
+  if(chatMode==='group')openGPP();
+}
+
+/* ═══ LIGHTBOX ═══ */
+function openLightbox(src,isVideo){
+  var lb=$('lightbox'),img=$('lbImg'),vid=$('lbVid');
+  if(isVideo){img.style.display='none';vid.style.display='';vid.src=src;vid.load();}
+  else{vid.style.display='none';img.style.display='';img.src=src;}
+  lb.classList.add('open');
+}
+function closeLightbox(){
+  var lb=$('lightbox'),vid=$('lbVid');
+  lb.classList.remove('open');
+  vid.pause();vid.src='';
+}
+$('lightbox').addEventListener('click',function(e){if(e.target===$('lightbox'))closeLightbox();});
+
+/* ═══ SEND MEDIA (image/video) ═══ */
+function onMediaFile(input){
+  var file=input.files[0];
+  if(!file)return;
+  var maxMB=file.type.startsWith('video')?8:4;
+  if(file.size>maxMB*1024*1024){toast('❌ File terlalu besar (max '+maxMB+'MB)');input.value='';return;}
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data=e.target.result; // base64 data URL
+    var isVideo=file.type.startsWith('video');
+    // Show preview locally
+    addMediaMsg(data,isVideo,'me',null,true);
+    // Chunk and send
+    sendChunked(data,isVideo?'video':'image',file.name);
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+
+var CHUNK_SIZE=14000; // ~14KB per chunk
+function sendChunked(dataUrl,mtype,fname){
+  var targets=getTargetConns();
+  if(!targets.length){toast('Belum terhubung!');return;}
+  var id='m-'+Date.now();
+  var total=Math.ceil(dataUrl.length/CHUNK_SIZE);
+  targets.forEach(function(c){
+    if(!c.open)return;
+    for(var i=0;i<total;i++){
+      try{c.send(JSON.stringify({type:'media_chunk',id:id,idx:i,total:total,chunk:dataUrl.slice(i*CHUNK_SIZE,(i+1)*CHUNK_SIZE),mtype:mtype,fname:fname,sender:(prof.name||'Anonim'),gid:chatMode==='group'?activeGid:null}))}catch(ex){}
+    }
+  });
+}
+var mediaChunks={};
+function onMediaChunk(d){
+  var id=d.id;
+  if(!mediaChunks[id])mediaChunks[id]={chunks:new Array(d.total),recv:0,mtype:d.mtype,fname:d.fname,sender:d.sender,gid:d.gid};
+  var mc=mediaChunks[id];
+  if(!mc.chunks[d.idx]){mc.chunks[d.idx]=d.chunk;mc.recv++;}
+  if(mc.recv>=d.total){
+    var full=mc.chunks.join('');
+    addMediaMsg(full,mc.mtype==='video','them',mc.sender,false);
+    delete mediaChunks[id];
+    if(mc.gid&&groups[mc.gid]){groups[mc.gid].lastMsg=mc.mtype==='video'?'📹 Video':'🖼️ Gambar';groups[mc.gid].lastTime=ft();renderGCI(mc.gid);}
+  }
+}
+
+function addMediaMsg(dataUrl,isVideo,from,nm,isSelf){
+  var es=$('emSt');if(es)es.remove();
+  var m=$('msgs'),r=document.createElement('div');r.className='mrow '+from;
+  var t=ft();
+  var inner='<div class="media-bubble" onclick="openLightbox(\''+dataUrl.replace(/'/g,"\\'")+'\',"'+(isVideo?'1':'')+'")">';
+  if(isVideo)inner+='<video src="'+dataUrl+'" style="max-height:160px;width:100%;display:block;border-radius:12px;" preload="metadata"></video>';
+  else inner+='<img src="'+dataUrl+'" style="max-height:160px;width:100%;display:block;border-radius:12px;"/>';
+  inner+='</div>';
+  r.innerHTML=inner+'<div class="mt">'+(from==='them'?esc(nm||'?')+' · ':'')+t+'</div>';
+  m.insertBefore(r,$('ti')||null);m.scrollTop=m.scrollHeight;
+  // update history
+  if(from==='me'&&conn){var h=hist[conn.peer];if(h){h.lastMsg=isVideo?'📹 Video':'🖼️ Gambar';h.lastTime=t;renderCI(conn.peer);}}
+}
+
+function getTargetConns(){
+  if(chatMode==='group'&&activeGid){
+    return (groups[activeGid]?groups[activeGid].conns:[]).filter(function(c){return c&&c.open});
+  }
+  return conn&&conn.open?[conn]:[];
+}
+
+/* ═══ VOICE NOTE ═══ */
+var mediaRecorder=null,recChunks=[],recTO=null,recSec=0,recInt=null;
+
+function startRec(e){
+  if(e)e.preventDefault();
+  if(mediaRecorder&&mediaRecorder.state==='recording')return;
+  if(!navigator.mediaDevices){toast('❌ Mikrofon tidak didukung browser ini.');return;}
+  var targets=getTargetConns();
+  if(!targets.length){toast('Belum terhubung!');return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    recChunks=[];recSec=0;
+    $('recTimer').textContent='0:00';
+    $('voiceBtn').classList.add('recording');
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=function(ev){if(ev.data.size>0)recChunks.push(ev.data);};
+    mediaRecorder.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop();});
+      $('voiceBtn').classList.remove('recording');
+      clearInterval(recInt);
+      if(recSec<1){toast('Rekaman terlalu pendek!');return;}
+      var blob=new Blob(recChunks,{type:'audio/webm;codecs=opus'});
+      if(blob.size>1*1024*1024){toast('❌ Voice note terlalu panjang (max ~1 menit)');return;}
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        var dur=recSec;
+        addVNMsg(ev.target.result,dur,'me',null);
+        sendVoiceNote(ev.target.result,dur);
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start();
+    recInt=setInterval(function(){recSec++;var m=Math.floor(recSec/60),s=recSec%60;$('recTimer').textContent=m+':'+(s<10?'0':'')+s;},1000);
+    // auto-stop after 60s
+    recTO=setTimeout(function(){stopRec();},60000);
+  }).catch(function(){toast('❌ Tidak bisa akses mikrofon.');});
+}
+
+function stopRec(){
+  clearTimeout(recTO);
+  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();}
+  clearInterval(recInt);
+}
+
+function sendVoiceNote(dataUrl,dur){
+  var targets=getTargetConns();
+  if(!targets.length)return;
+  var id='vn-'+Date.now();
+  var total=Math.ceil(dataUrl.length/CHUNK_SIZE);
+  targets.forEach(function(c){
+    if(!c.open)return;
+    for(var i=0;i<total;i++){
+      try{c.send(JSON.stringify({type:'vn_chunk',id:id,idx:i,total:total,chunk:dataUrl.slice(i*CHUNK_SIZE,(i+1)*CHUNK_SIZE),dur:dur,sender:(prof.name||'Anonim'),gid:chatMode==='group'?activeGid:null}))}catch(ex){}
+    }
+  });
+}
+
+var vnChunks={};
+function onVNChunk(d){
+  var id=d.id;
+  if(!vnChunks[id])vnChunks[id]={chunks:new Array(d.total),recv:0,dur:d.dur,sender:d.sender,gid:d.gid};
+  var vc=vnChunks[id];
+  if(!vc.chunks[d.idx]){vc.chunks[d.idx]=d.chunk;vc.recv++;}
+  if(vc.recv>=d.total){
+    var full=vc.chunks.join('');
+    addVNMsg(full,vc.dur,'them',vc.sender);
+    delete vnChunks[id];
+    if(vc.gid&&groups[vc.gid]){groups[vc.gid].lastMsg='🎙️ Voice note';groups[vc.gid].lastTime=ft();renderGCI(vc.gid);}
+  }
+}
+
+var vnAudios={};
+function addVNMsg(dataUrl,dur,from,nm){
+  var es=$('emSt');if(es)es.remove();
+  var m=$('msgs'),r=document.createElement('div');r.className='mrow '+from;
+  var t=ft();
+  var vnId='vn-'+Date.now()+'-'+Math.random();
+  var barHtml='';
+  // Generate random bars for visualization
+  for(var i=0;i<16;i++){var h=20+Math.floor(Math.random()*65);barHtml+='<div class="vn-bar" style="height:'+h+'%"></div>';}
+  var durStr=Math.floor(dur/60)+':'+(dur%60<10?'0':'')+dur%60;
+  var bubble='<div class="vn-bubble" id="'+vnId+'">';
+  bubble+='<button class="vn-play" onclick="playVN(\''+vnId+'\',\''+dataUrl.replace(/'/g,"\\'")+'\')">▶</button>';
+  bubble+='<div class="vn-bars">'+barHtml+'</div>';
+  bubble+='<span class="vn-dur">'+durStr+'</span>';
+  bubble+='</div>';
+  r.innerHTML=bubble+'<div class="mt">'+(from==='them'?esc(nm||'?')+' · ':'')+t+'</div>';
+  m.insertBefore(r,$('ti')||null);m.scrollTop=m.scrollHeight;
+  if(from==='me'&&conn){var h=hist[conn.peer];if(h){h.lastMsg='🎙️ Voice note';h.lastTime=t;renderCI(conn.peer);}}
+}
+
+var currentVNAudio=null,currentVNId=null;
+function playVN(id,dataUrl){
+  var btn=document.querySelector('#'+id+' .vn-play');
+  if(currentVNAudio&&currentVNId===id){
+    if(!currentVNAudio.paused){currentVNAudio.pause();if(btn)btn.textContent='▶';return;}
+    else{currentVNAudio.play();if(btn)btn.textContent='⏸';return;}
+  }
+  if(currentVNAudio){currentVNAudio.pause();var ob=document.querySelector('#'+currentVNId+' .vn-play');if(ob)ob.textContent='▶';}
+  currentVNAudio=new Audio(dataUrl);currentVNId=id;
+  currentVNAudio.onended=function(){if(btn)btn.textContent='▶';currentVNAudio=null;currentVNId=null;};
+  currentVNAudio.play();if(btn)btn.textContent='⏸';
+}
+
+/* ═══ ABOUT SOUND ═══ */
 var abAudio=null,abPlaying=false;
 function toggleSound(){var wrap=$('abWrap'),dot=$('abDot'),bars=$('abBars'),hint=$('abHintTx');
   if(!abAudio){abAudio=new Audio('arabic.mp3');abAudio.loop=true;abAudio.onerror=function(){toast('❌ File arabic.mp3 tidak ditemukan.');abPlaying=false;wrap.classList.remove('playing');dot.classList.remove('playing');bars.classList.remove('on');hint.textContent='Tap logo untuk surprise 🎵'}}
