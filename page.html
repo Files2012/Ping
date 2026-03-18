@@ -418,7 +418,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .lightbox img,.lightbox video{max-width:95vw;max-height:87dvh;border-radius:10px;object-fit:contain;}
 .lightbox-x{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:20px;cursor:pointer;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
 /* Toast */
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;font-size:12px;color:var(--tx);z-index:9999;box-shadow:0 7px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.3,.64,1);backdrop-filter:blur(10px);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;font-size:12px;color:var(--tx);z-index:9999;box-shadow:0 7px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.3,.64,1);backdrop-filter:blur(10px);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
 
 
@@ -820,26 +820,28 @@ window.addEventListener('load',function(){
   }
   var ap=new URLSearchParams(location.search).get('auth');
   if(ap==='reg')setTimeout(function(){swTab('reg');},200);
-  /* Auto-connect from share link ?c=PEERID */
+  /* Auto-connect from share link ?c=PEERID — hanya sekali */
   var _autoConnId=new URLSearchParams(location.search).get('c');
   if(_autoConnId){
-    // Tunggu sampai app & peer siap lalu connect otomatis
+    // Bersihkan URL supaya tidak loop saat refresh
+    try{history.replaceState({},'',location.pathname);}catch(e){}
     var _autoTry=0;
     var _autoInt=setInterval(function(){
       _autoTry++;
       if(myPeer&&myPeer.id&&_autoConnId!==myId){
         clearInterval(_autoInt);
+        if(conns[_autoConnId]&&conns[_autoConnId].open){showToast('✅ Sudah terhubung!'); return;}
         showToast('🔗 Menghubungkan ke teman...');
         setTimeout(function(){
           try{
             var c=myPeer.connect(_autoConnId,{reliable:true,serialization:'json'});
-            var to=setTimeout(function(){if(!c.open){try{c.close();}catch(e){} showToast('❌ Gagal terhubung — coba manual');}},20000);
+            var to=setTimeout(function(){if(!c.open){try{c.close();}catch(e){} showToast('❌ Gagal — coba Share Link lagi');}},20000);
             c.on('open',function(){clearTimeout(to); handleConn(c); showToast('✅ Terhubung!');});
             c.on('error',function(e){clearTimeout(to); showToast('❌ '+e.type);});
           }catch(e){showToast('❌ '+e.message);}
         },800);
       }
-      if(_autoTry>40)clearInterval(_autoInt);
+      if(_autoTry>40){clearInterval(_autoInt); showToast('❌ Timeout — coba Share Link lagi');}
     },500);
   }
   initResizeHandle();
@@ -1127,7 +1129,11 @@ function initPeer(){
       showToast('✅ Online: '+id.substring(0,14)+'...');
       setTimeout(function(){Object.keys(userMarkers).forEach(function(uid){updMarker(uid,knownUsers[uid]||{});});},600);
     });
-    myPeer.on('connection',function(c){handleConn(c); showToast('📩 '+c.peer.substring(0,14)+'...');});
+    myPeer.on('connection',function(c){
+      var isNew=!conns[c.peer]&&!knownUsers[c.peer];
+      handleConn(c);
+      if(isNew)showToast('📩 Teman baru terhubung!');
+    });
     myPeer.on('disconnected',function(){connStatus=false; updBadge(); setTimeout(function(){if(myPeer&&!myPeer.destroyed&&_online)myPeer.reconnect();},3000);});
     myPeer.on('error',function(e){
       if(e.type==='unavailable-id'){lsw(uk('peerId'),''); try{myPeer.destroy();}catch(ex){} setTimeout(function(){tryCreate(genId());},500); return;}
@@ -1269,8 +1275,8 @@ function onGunPeer(data,uid){
   }
   updRadarTxt();
   if(isNew)showToast('🌍 '+esc(data.name||'User')+' muncul di peta');
-  // P2P connect untuk chat (optional, non-blocking)
-  if(myPeer&&!conns[uid]&&myPeer.id){
+  // P2P connect untuk chat (optional, non-blocking) — skip jika sudah open
+  if(myPeer&&myPeer.id&&(!conns[uid]||!conns[uid].open)){
     try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
   }
 }
