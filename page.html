@@ -671,6 +671,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
   load(['https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js'],0,null);
   var g=document.createElement('script');g.src='https://cdn.jsdelivr.net/npm/gun/gun.js';document.head.appendChild(g);
   var q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';document.head.appendChild(q);
+  load(['https://unpkg.com/mqtt/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js'],0,null);
 })();
 </script>
 <script>
@@ -700,6 +701,10 @@ var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
 var gunInst=null, _gunSelf=null, _gunRoom=null, _gunReady=false;
 var DISC='ping_disc_v31', discInt=null, scanInt=null;
+/* MQTT discovery */
+var mqttClient=null, _mqttReady=false;
+var MQTT_BROKER='wss://broker.hivemq.com:8884/mqtt';
+var MQTT_TOPIC='ping/v33/';
 var _admGid=null, _admIcon=null;
 /* Privacy settings */
 var privacy={map:true,chat:true};
@@ -977,7 +982,7 @@ function startApp(){
   chatMsgs=ls(uk('chatHistory'),{});
   groups=ls(uk('groups'),{});
   knownUsers=ls(uk('knownUsers'),{});
-  loadPrivacy(); updInbox(); initMap(); initPeer();
+  loadPrivacy(); updInbox(); initMap(); initPeer(); setTimeout(initMQTT,1500);
 }
 /* ── MAP — OpenLayers ── */
 var olPopupOverlay=null,olPopupEl=null;
@@ -1007,14 +1012,15 @@ function initMap(){
     myLat=pos.coords.latitude;myLng=pos.coords.longitude;
     leafMap.getView().animate({center:ol.proj.fromLonLat([myLng,myLat]),zoom:13,duration:800});
     placeMyMarker();broadcastPresence();restoreMap();
-    // Republish ke Gun dengan koordinat yang baru dapat
     if(_gunReady)gunPubSelf();
+    if(_mqttReady)mqttPubSelf();
   },function(){showToast(T('tLocD'));restoreMap();},{enableHighAccuracy:true});
   navigator.geolocation.watchPosition(function(pos){
     myLat=pos.coords.latitude;myLng=pos.coords.longitude;
     if(userMarkers['__me__'])userMarkers['__me__'].setPosition(ol.proj.fromLonLat([myLng,myLat]));
     broadcastPresence();
     if(_gunReady)gunPubSelf();
+    if(_mqttReady)mqttPubSelf();
   },null,{enableHighAccuracy:true});
 }
 function mkMarkerEl(color,av,online,sz){
@@ -1100,8 +1106,9 @@ function updRadarTxt(){
   var txt=$('radarTxt');if(!txt)return;
   var online=Object.keys(conns).length;
   var total=Object.keys(knownUsers).length;
-  if(!_gunReady){txt.textContent='📡 Menghubungkan...';return;}
-  if(total===0){txt.textContent='📡 Menunggu user lain...';}
+  var ready=_gunReady||_mqttReady;
+  if(!ready){txt.textContent='📡 Menghubungkan...';return;}
+  if(total===0){txt.textContent='📡 '+(_mqttReady?'MQTT':'Gun')+' aktif — menunggu...';}
   else if(online>0){txt.textContent='🔗 '+online+' chat · 🌍 '+total+' di peta';}
   else{txt.textContent='🌍 '+total+' user ditemukan';}
 }
@@ -1173,6 +1180,43 @@ function startDiscovery(){
     localDisc();
   }
 }
+/* ── MQTT DISCOVERY ── */
+function initMQTT(){
+  if(typeof mqtt==='undefined'){setTimeout(initMQTT,700);return;}
+  if(mqttClient)return;
+  try{
+    var cid='ping_'+(myId||'x').replace(/[^a-z0-9]/g,'')+'_'+(Date.now()%99999);
+    mqttClient=mqtt.connect(MQTT_BROKER,{
+      clientId:cid,clean:true,reconnectPeriod:6000,connectTimeout:18000,
+      keepalive:30,
+      will:{topic:MQTT_TOPIC+myId,payload:JSON.stringify({id:myId,ts:0}),retain:true,qos:0}
+    });
+    mqttClient.on('connect',function(){
+      _mqttReady=true;
+      mqttClient.subscribe(MQTT_TOPIC+'#',{qos:0});
+      mqttPubSelf();
+      updRadarTxt();
+    });
+    mqttClient.on('message',function(topic,msg){
+      try{var d=JSON.parse(msg.toString()); if(d&&d.id&&d.id!==myId)onGunPeer(d,d.id);}catch(e){}
+    });
+    mqttClient.on('error',function(e){console.warn('MQTT err',e);});
+    mqttClient.on('offline',function(){_mqttReady=false;});
+    mqttClient.on('reconnect',function(){updRadarTxt();});
+    /* Republish every 12s */
+    setInterval(function(){if(_mqttReady&&myId)mqttPubSelf();},12000);
+  }catch(e){console.warn('MQTT init fail',e);}
+}
+function mqttPubSelf(){
+  if(!mqttClient||!mqttClient.connected||!myId)return;
+  if(!privacy.map){try{mqttClient.publish(MQTT_TOPIC+myId,JSON.stringify({id:myId,ts:0}),{retain:true,qos:0});}catch(e){} return;}
+  try{
+    mqttClient.publish(MQTT_TOPIC+myId,JSON.stringify({
+      id:myId,name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,
+      photo:myProfile.photo||'',lat:myLat||0,lng:myLng||0,ts:Date.now()
+    }),{retain:true,qos:0});
+  }catch(e){}
+}
 function gunPubSelf(){
   if(!_gunSelf||!myId||!_gunReady)return;
   if(!privacy.map){
@@ -1237,6 +1281,7 @@ function localDisc(){
 }
 window.addEventListener('beforeunload',function(){
   if(_gunSelf&&myId){try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}}
+  if(mqttClient&&mqttClient.connected&&myId){try{mqttClient.publish(MQTT_TOPIC+myId,JSON.stringify({id:myId,ts:0}),{retain:true,qos:0});}catch(e){}}
   try{var s=JSON.parse(localStorage.getItem(DISC)||'{}');if(myId)delete s[myId];localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}
   if(discInt)clearInterval(discInt);
   if(scanInt)clearInterval(scanInt);
@@ -1260,8 +1305,8 @@ function broadcast(msg){Object.keys(conns).forEach(function(pid){jsend(pid,msg);
 function broadcastPresence(){
   if(!myId)return;
   broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
-  // Juga update Gun agar semua user bisa lihat posisi terbaru
   if(_gunReady)gunPubSelf();
+  if(_mqttReady)mqttPubSelf();
   updRadarTxt();
 }
 function handleMsg(from,d){
