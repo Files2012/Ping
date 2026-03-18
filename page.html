@@ -700,6 +700,7 @@ var myLat=0, myLng=0, leafMap=null, myMarker=null, userMarkers={};
 var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
 var gunInst=null, _gunSelf=null, _gunRoom=null, _gunReady=false;
+var _connCooldown={};  // peer->timestamp, jangan reconnect < 60 detik
 var DISC='ping_disc_v31', discInt=null, scanInt=null;
 /* MQTT discovery */
 var mqttClient=null, _mqttReady=false;
@@ -1126,14 +1127,10 @@ function initPeer(){
       connStatus=true; updBadge(); updDot(true);
       $('myIdDisp').textContent=id;
       broadcastPresence(); startDiscovery();
-      showToast('✅ Online: '+id.substring(0,14)+'...');
+      /* online toast dihapus agar tidak spam */
       setTimeout(function(){Object.keys(userMarkers).forEach(function(uid){updMarker(uid,knownUsers[uid]||{});});},600);
     });
-    myPeer.on('connection',function(c){
-      var isNew=!conns[c.peer]&&!knownUsers[c.peer];
-      handleConn(c);
-      if(isNew)showToast('📩 Teman baru terhubung!');
-    });
+    myPeer.on('connection',function(c){handleConn(c);});
     myPeer.on('disconnected',function(){connStatus=false; updBadge(); setTimeout(function(){if(myPeer&&!myPeer.destroyed&&_online)myPeer.reconnect();},3000);});
     myPeer.on('error',function(e){
       if(e.type==='unavailable-id'){lsw(uk('peerId'),''); try{myPeer.destroy();}catch(ex){} setTimeout(function(){tryCreate(genId());},500); return;}
@@ -1169,9 +1166,8 @@ function startDiscovery(){
     // Republish tiap 5 detik agar ts fresh
     discInt=setInterval(function(){
       gunPubSelf();
-      // Also do .once() scan to catch any entries .on() may have missed
-      if(_gunRoom)_gunRoom.map().once(function(data,uid){onGunPeer(data,uid);});
-    },4000);
+      if(_mqttReady)mqttPubSelf();
+    },30000);
     // Radar pulse
     if(scanInt)clearInterval(scanInt);
     var ring=$('radarRing'), ov=$('radarOv');
@@ -1209,8 +1205,8 @@ function initMQTT(){
     mqttClient.on('error',function(e){console.warn('MQTT err',e);});
     mqttClient.on('offline',function(){_mqttReady=false;});
     mqttClient.on('reconnect',function(){updRadarTxt();});
-    /* Republish every 12s */
-    setInterval(function(){if(_mqttReady&&myId)mqttPubSelf();},12000);
+    /* Republish every 60s */
+    setInterval(function(){if(_mqttReady&&myId)mqttPubSelf();},60000);
   }catch(e){console.warn('MQTT init fail',e);}
 }
 function mqttPubSelf(){
@@ -1274,9 +1270,12 @@ function onGunPeer(data,uid){
     updMarker(uid,knownUsers[uid]);
   }
   updRadarTxt();
-  if(isNew)showToast('🌍 '+esc(data.name||'User')+' muncul di peta');
-  // P2P connect untuk chat (optional, non-blocking) — skip jika sudah open
-  if(myPeer&&myPeer.id&&(!conns[uid]||!conns[uid].open)){
+  /* toast muncul di peta dihapus — terlalu sering karena MQTT */
+  // P2P connect — cooldown 60 detik per peer supaya tidak spam
+  var _now=Date.now();
+  var _cd=_connCooldown[uid]||0;
+  if(myPeer&&myPeer.id&&(!conns[uid]||!conns[uid].open)&&(_now-_cd>60000)){
+    _connCooldown[uid]=_now;
     try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
   }
 }
