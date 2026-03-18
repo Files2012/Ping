@@ -424,10 +424,13 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 
 /* Swipe-to-delete inbox item */
 .ci-wrap{position:relative;overflow:hidden;border-radius:12px;}
-.ci-del-bg{position:absolute;right:0;top:0;bottom:0;width:80px;background:#ff4757;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:12px;opacity:0;transition:opacity .2s;}
-.ci-wrap.swiping .ci-del-bg{opacity:1;}
-.ci-wrap .ci{transition:transform .2s cubic-bezier(.4,0,.2,1);}
-.ci-wrap.confirming .ci{transform:translateX(-80px);}
+.ci-del-bg{position:absolute;right:0;top:0;bottom:0;width:80px;background:#ff4757;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:0 12px 12px 0;pointer-events:none;}
+.ci-del-bg .del-icon{font-size:18px;transition:transform .15s;}
+.ci-del-bg .del-lbl{font-size:9px;color:#fff;font-weight:700;letter-spacing:.4px;opacity:0;transition:opacity .15s;}
+.ci-wrap.confirming .ci-del-bg .del-icon{transform:scale(1.3);}
+.ci-wrap.confirming .ci-del-bg .del-lbl{opacity:1;}
+.ci-wrap.confirming .ci-del-bg{background:#ff2d3a;}
+.ci-wrap .ci{will-change:transform;}
 
 /* Privacy toggle */
 .priv-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;background:var(--bg3);margin-bottom:8px;}
@@ -614,10 +617,22 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
   <div class="modal-card">
     <button class="modal-x" onclick="closeConnModal()">✕</button>
     <div class="modal-title">Ping<span style="color:var(--a)">.</span></div>
-    <div class="modal-sub" id="connSub">Bagikan ID atau masukkan ID teman.</div>
+    <div class="modal-sub" id="connSub">Bagikan link atau masukkan ID teman.</div>
+    <!-- Share link section -->
+    <div style="font-size:10px;color:var(--txd);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">🔗 Bagikan ke Teman</div>
+    <div style="display:flex;gap:7px;margin-bottom:10px;">
+      <button class="af-btn" style="margin-bottom:0;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;font-size:12px" onclick="shareMyLink()">📤 Share Link</button>
+      <button class="af-btn" style="margin-bottom:0;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;font-size:12px;background:var(--bg3);color:var(--tx);box-shadow:none;" onclick="showQR()">📷 QR Code</button>
+    </div>
+    <!-- QR container -->
+    <div id="qrWrap" style="display:none;text-align:center;margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:12px;">
+      <div id="qrCanvas" style="display:inline-block;padding:8px;background:#fff;border-radius:8px;"></div>
+      <div style="font-size:10px;color:var(--txd);margin-top:6px">Scan QR ini dengan HP teman</div>
+    </div>
+    <div style="height:1px;background:var(--bd);margin-bottom:10px;"></div>
     <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lMyId">ID Kamu</div>
     <div class="id-box"><span class="idt" id="myIdDisp">...</span><button class="cpbtn" onclick="cpId()" id="btnCp">Salin</button></div>
-    <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lFrId">ID Teman</div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lFrId">Atau Masukkan ID Teman</div>
     <input class="af-in" id="connIn" placeholder="Tempel ID teman..." style="margin-bottom:11px">
     <button class="af-btn" onclick="doConnect()" id="btnConn">Hubungkan →</button>
     <button class="af-btn" style="background:var(--bg3);color:var(--txd);box-shadow:none;margin-bottom:0" onclick="closeConnModal()" id="btnClose2">Tutup</button>
@@ -655,6 +670,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
   load(['https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js'],0,null);
   load(['https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js'],0,null);
   var g=document.createElement('script');g.src='https://cdn.jsdelivr.net/npm/gun/gun.js';document.head.appendChild(g);
+  var q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';document.head.appendChild(q);
 })();
 </script>
 <script>
@@ -666,7 +682,7 @@ var CLRS=['#FF7A1A','#FF4757','#2ED573','#1E90FF','#FFA502','#A855F7','#EC4899',
 var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','🏆','💡','🌍','🛡️','⚡','🎉'];
 var CHUNK=12000;
 var GUN_ROOM='ping_global_v33';
-var GUN_RELAYS=['https://peer.wallie.io/gun','https://gun-relay.fastlane.nu/gun','https://gundb-relay-milsolutions.vercel.app/gun','https://gun-us.cyclic.app/gun'];
+var GUN_RELAYS=['https://peer.wallie.io/gun','https://gun-relay.fastlane.nu/gun','https://gundb-relay-milsolutions.vercel.app/gun','https://gun.aitf.net/gun','https://pirateplay.online/gun','https://relay.peer.ooo/gun'];
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -799,6 +815,28 @@ window.addEventListener('load',function(){
   }
   var ap=new URLSearchParams(location.search).get('auth');
   if(ap==='reg')setTimeout(function(){swTab('reg');},200);
+  /* Auto-connect from share link ?c=PEERID */
+  var _autoConnId=new URLSearchParams(location.search).get('c');
+  if(_autoConnId){
+    // Tunggu sampai app & peer siap lalu connect otomatis
+    var _autoTry=0;
+    var _autoInt=setInterval(function(){
+      _autoTry++;
+      if(myPeer&&myPeer.id&&_autoConnId!==myId){
+        clearInterval(_autoInt);
+        showToast('🔗 Menghubungkan ke teman...');
+        setTimeout(function(){
+          try{
+            var c=myPeer.connect(_autoConnId,{reliable:true,serialization:'json'});
+            var to=setTimeout(function(){if(!c.open){try{c.close();}catch(e){} showToast('❌ Gagal terhubung — coba manual');}},20000);
+            c.on('open',function(){clearTimeout(to); handleConn(c); showToast('✅ Terhubung!');});
+            c.on('error',function(e){clearTimeout(to); showToast('❌ '+e.type);});
+          }catch(e){showToast('❌ '+e.message);}
+        },800);
+      }
+      if(_autoTry>40)clearInterval(_autoInt);
+    },500);
+  }
   initResizeHandle();
 });
 /* ── AUTH ── */
@@ -1260,9 +1298,38 @@ function handleMsg(from,d){
   }
 }
 /* ── CONNECT MODAL ── */
-function showConnModal(){$('myIdDisp').textContent=myId||'...'; show('connModal');}
-function closeConnModal(){hide('connModal');}
+function myShareUrl(){return location.href.split('?')[0]+'?c='+encodeURIComponent(myId);}
+function showConnModal(){
+  $('myIdDisp').textContent=myId||'...';
+  $('qrWrap').style.display='none';
+  show('connModal');
+}
+function closeConnModal(){hide('connModal'); $('qrWrap').style.display='none';}
 function cpId(){if(!myId)return; if(navigator.clipboard){navigator.clipboard.writeText(myId).then(function(){showToast(T('tCp'));});} else {var ta=document.createElement('textarea'); ta.value=myId; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(T('tCp'));}}
+function shareMyLink(){
+  if(!myId){showToast('Belum online!'); return;}
+  var url=myShareUrl();
+  if(navigator.share){
+    navigator.share({title:'Ping. - Chat P2P',text:'Tap untuk connect denganku di Ping!',url:url}).catch(function(){});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){showToast('🔗 Link disalin!');});
+  } else {
+    var ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('🔗 Link disalin!');
+  }
+}
+function showQR(){
+  if(!myId){showToast('Belum online!'); return;}
+  var wrap=$('qrWrap'), canvas=$('qrCanvas');
+  if(wrap.style.display!=='none'){wrap.style.display='none'; return;}
+  canvas.innerHTML='';
+  var url=myShareUrl();
+  if(typeof QRCode!=='undefined'){
+    new QRCode(canvas,{text:url,width:160,height:160,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
+  } else {
+    canvas.innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(url)+'" style="width:160px;height:160px;border-radius:4px;">';
+  }
+  wrap.style.display='block';
+}
 function doConnect(){
   var id=$('connIn').value.trim();
   if(!id){showToast('Masukkan ID!'); return;}
@@ -1466,7 +1533,8 @@ function updInbox(){
     ci.onclick=function(){activePid=gid; activeChatType='group'; closeSb(); renderGrpChat();};
     /* wrap in swipeable container */
     var wrap=document.createElement('div'); wrap.className='ci-wrap';
-    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='🗑️';
+    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='<div class="del-icon">🗑️</div><div class="del-lbl">HAPUS</div>';
+    delBg.style.opacity='0';
     wrap.appendChild(delBg); wrap.appendChild(ci);
     addSwipeDelete(wrap,function(){delGroup(gid);});
     ci.innerHTML='<div class="ci-grp-av" style="background:var(--adim)">'+(g.icon||'🕸️')+'</div>'+
@@ -1482,12 +1550,13 @@ function updInbox(){
     ci.style.animation='fadeInUp .25s '+(idx*.04)+'s both';
     ci.onclick=function(){openChatWith(uid);};
     var wrap=document.createElement('div'); wrap.className='ci-wrap';
-    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='🗑️';
+    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='<div class="del-icon">🗑️</div><div class="del-lbl">HAPUS</div>';
+    delBg.style.opacity='0';
     wrap.appendChild(delBg); wrap.appendChild(ci);
     addSwipeDelete(wrap,function(){
       delete chatMsgs[uid]; saveChatHistory();
       if(activePid===uid)closeChat();
-      updInbox(); showToast('🗑️ Hapus');
+      updInbox(); showToast('🗑️ Chat dihapus');
     });
     var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">':u.avatar;
     ci.innerHTML='<div class="ci-av" style="background:'+u.color+'22;color:'+u.color+'">'+avHtml+'</div>'+
@@ -1500,42 +1569,67 @@ function updInbox(){
 }
 
 function addSwipeDelete(wrap,onDelete){
-  var startX=0,curX=0,dragging=false,confirmed=false;
+  var startX=0,startY=0,curX=0,dragging=false,confirmed=false,locked=false;
   var ci=wrap.querySelector('.ci');
-  var threshold=60;
+  var THRESHOLD=72, LOCK_ANGLE=30;
   function onStart(e){
+    if(e.touches&&e.touches.length>1)return;
     var t=e.touches?e.touches[0]:e;
-    startX=t.clientX;dragging=true;confirmed=false;
-    ci.style.transition='none';
+    startX=t.clientX; startY=t.clientY;
+    dragging=true; confirmed=false; locked=false;
+    curX=0;
   }
   function onMove(e){
     if(!dragging)return;
     var t=e.touches?e.touches[0]:e;
-    curX=Math.min(0,t.clientX-startX);
+    var dx=t.clientX-startX, dy=t.clientY-startY;
+    // Lock direction pada gerakan pertama ~10px
+    if(!locked&&(Math.abs(dx)>8||Math.abs(dy)>8)){
+      if(Math.abs(dy)>Math.abs(dx)*Math.tan(LOCK_ANGLE*Math.PI/180)){dragging=false;return;}
+      locked=true;
+    }
+    if(!locked)return;
+    if(e.cancelable)e.preventDefault();
+    curX=Math.min(0,dx);
+    // Hanya swipe kiri (negatif)
+    if(curX>=0){ci.style.transform='';wrap.classList.remove('swiping','confirming');return;}
+    // Proportional reveal background - capped di 80px
+    var progress=Math.min(Math.abs(curX)/THRESHOLD,1);
+    var bgX=Math.min(Math.abs(curX),80);
     ci.style.transform='translateX('+curX+'px)';
-    wrap.classList.toggle('swiping',curX<-10);
-    if(curX<-threshold&&!confirmed){confirmed=true;wrap.classList.add('confirming');}
-    if(curX>-threshold&&confirmed){confirmed=false;wrap.classList.remove('confirming');}
+    // Tunjukkan background secara proporsional
+    wrap.querySelector('.ci-del-bg').style.opacity=progress;
+    wrap.classList.toggle('swiping',Math.abs(curX)>8);
+    if(curX<-THRESHOLD&&!confirmed){confirmed=true;wrap.classList.add('confirming');if(navigator.vibrate)navigator.vibrate(40);}
+    if(curX>-THRESHOLD&&confirmed){confirmed=false;wrap.classList.remove('confirming');}
   }
   function onEnd(){
-    if(!dragging)return;dragging=false;
-    ci.style.transition='';
+    if(!dragging)return; dragging=false; locked=false;
     if(confirmed){
-      wrap.style.transition='opacity .3s,transform .3s';
-      wrap.style.opacity='0';wrap.style.transform='translateX(-100%)';
-      setTimeout(onDelete,300);
+      // Slide out ke kiri lalu hapus
+      ci.style.transition='transform .25s ease-in';
+      ci.style.transform='translateX(-100%)';
+      wrap.style.transition='max-height .3s ease .15s, opacity .25s ease .1s, margin .3s ease .15s';
+      wrap.style.overflow='hidden'; wrap.style.opacity='0';
+      wrap.style.maxHeight=wrap.offsetHeight+'px';
+      setTimeout(function(){wrap.style.maxHeight='0'; wrap.style.margin='0';},10);
+      setTimeout(onDelete,420);
     }else{
-      ci.style.transform='';wrap.classList.remove('swiping','confirming');
+      ci.style.transition='transform .3s cubic-bezier(.34,1.56,.64,1)';
+      ci.style.transform='';
+      wrap.querySelector('.ci-del-bg').style.opacity='';
+      wrap.classList.remove('swiping','confirming');
+      setTimeout(function(){ci.style.transition='';},350);
     }
   }
   wrap.addEventListener('touchstart',onStart,{passive:true});
-  wrap.addEventListener('touchmove',onMove,{passive:true});
+  wrap.addEventListener('touchmove',onMove,{passive:false});
   wrap.addEventListener('touchend',onEnd);
+  wrap.addEventListener('touchcancel',onEnd);
   /* Mouse fallback */
   wrap.addEventListener('mousedown',onStart);
-  wrap.addEventListener('mousemove',onMove);
-  wrap.addEventListener('mouseup',onEnd);
-  wrap.addEventListener('mouseleave',onEnd);
+  document.addEventListener('mousemove',function(e){if(dragging)onMove(e);});
+  document.addEventListener('mouseup',function(e){if(dragging)onEnd(e);});
 }
 function saveChatHistory(){lsw(uk('chatHistory'),chatMsgs);}
 function openPub(){closeSb(); activePid='__pub__'; activeChatType='public'; renderPubChat();}
