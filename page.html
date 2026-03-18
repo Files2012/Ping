@@ -195,10 +195,18 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .main{flex:1;display:flex;flex-direction:column;padding:0 10px 10px;overflow:hidden;min-height:0;}
 .map-sec{flex:0 0 42%;min-height:80px;position:relative;border-radius:var(--r);overflow:hidden;box-shadow:0 0 36px var(--aglow);}
 #map{width:100%;height:100%;}
-.map-ov{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);border:1px solid var(--aglow);border-radius:10px;padding:6px 12px;font-size:11px;color:var(--a);z-index:500;}
-.map-ul{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:5px;max-height:75%;overflow-y:auto;}
-.mu-chip{background:rgba(0,0,0,.75);backdrop-filter:blur(10px);border:1px solid var(--aglow);border-radius:50px;padding:5px 11px;font-size:11px;color:#fff;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
-.mu-chip:hover{background:var(--a);color:#000;border-color:transparent;}
+/* Locate-me button */
+.leaflet-control-locate a{
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;text-decoration:none;color:#333;
+  background:#fff;border-radius:4px;
+  transition:background .2s,color .2s;
+}
+.leaflet-control-locate a:hover{background:var(--a);color:#fff;}
+.leaflet-control-locate.locating a{background:var(--adim);color:var(--a);animation:pulse 1s infinite;}
+/* hide map-ov and map-ul (removed from HTML, but keep CSS harmless) */
+.map-ov{display:none!important;}
+.map-ul{display:none!important;}
 .resize-handle{flex:0 0 10px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;transition:background .15s;}
 .resize-handle:hover{background:rgba(255,122,26,.07);}
 .resize-handle span{width:30px;height:4px;border-radius:4px;background:var(--bd);transition:background .15s,width .15s;}
@@ -553,8 +561,6 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
         <div class="radar-dot"></div>
         <span id="radarTxt">Scanning...</span>
       </div>
-      <div class="map-ov" id="mapOv" style="top:10px;left:10px;">📍 <span id="mapCnt">0</span> <span id="mapNrby">ditemukan</span></div>
-      <div class="map-ul" id="mapUL"></div>
     </div>
     <div class="resize-handle" id="resizeH"><span></span></div>
     <div class="chat-sec" id="chatSec">
@@ -893,6 +899,23 @@ function initMap(){
   leafMap=L.map('map',{zoomControl:false,attributionControl:false}).setView([0,0],2);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(leafMap);
   L.control.zoom({position:'bottomright'}).addTo(leafMap);
+  /* ── Locate-me button (above zoom) ── */
+  var LocateCtrl=L.Control.extend({
+    options:{position:'bottomright'},
+    onAdd:function(){
+      var c=L.DomUtil.create('div','leaflet-control-locate leaflet-bar leaflet-control');
+      var a=L.DomUtil.create('a','',c);
+      a.title='Ke lokasi saya';
+      a.innerHTML='📍';
+      a.href='#';
+      L.DomEvent.on(a,'click',function(e){
+        L.DomEvent.stopPropagation(e);L.DomEvent.preventDefault(e);
+        goToMyLocation(c);
+      });
+      return c;
+    }
+  });
+  new LocateCtrl().addTo(leafMap);
   if(!navigator.geolocation){showToast(T('tLocN')); restoreMap(); return;}
   navigator.geolocation.getCurrentPosition(function(pos){
     myLat=pos.coords.latitude; myLng=pos.coords.longitude;
@@ -937,16 +960,31 @@ function updMarker(uid,data){
   userMarkers[uid].bindPopup(makePopup(uid),{maxWidth:220});
   updMapUI();
 }
+function goToMyLocation(btn){
+  if(!leafMap)return;
+  if(myLat||myLng){
+    leafMap.flyTo([myLat,myLng],16,{animate:true,duration:1.2});
+    if(myMarker)setTimeout(function(){myMarker.openPopup();},1400);
+    if(btn)btn.classList.add('locating');
+    setTimeout(function(){if(btn)btn.classList.remove('locating');},2000);
+  }else{
+    showToast(T('tLocN'));
+    /* Try to get location fresh */
+    if(navigator.geolocation){
+      if(btn)btn.classList.add('locating');
+      navigator.geolocation.getCurrentPosition(function(pos){
+        myLat=pos.coords.latitude; myLng=pos.coords.longitude;
+        if(btn)btn.classList.remove('locating');
+        leafMap.flyTo([myLat,myLng],16,{animate:true,duration:1.2});
+        placeMyMarker(); broadcastPresence();
+      },function(){if(btn)btn.classList.remove('locating');},{enableHighAccuracy:true,timeout:8000});
+    }
+  }
+}
 function updMapUI(){
-  var ul=$('mapUL'); ul.innerHTML='';
-  var uids=Object.keys(knownUsers); $('mapCnt').textContent=uids.length;
-  uids.forEach(function(uid,i){
-    var u=knownUsers[uid];
-    var chip=document.createElement('div'); chip.className='mu-chip'; chip.style.animationDelay=(i*.04)+'s';
-    chip.innerHTML=(u.avatar||'👤')+' '+esc((u.name||'User').substring(0,14));
-    chip.onclick=function(){if(leafMap&&userMarkers[uid])leafMap.flyTo([u.lat||0,u.lng||0],15,{animate:true}); setTimeout(function(){if(userMarkers[uid])userMarkers[uid].openPopup();},800);};
-    ul.appendChild(chip);
-  });
+  /* Update radar text with count */
+  var total=Object.keys(knownUsers).length;
+  updRadarTxt();
 }
 /* ── PEER ── */
 function initPeer(){
@@ -1073,17 +1111,15 @@ function onGunUser(data,uid){
 
 /* ── RADAR UI ── */
 function showRadar(active){
-  var ov=$('radarOv'), ring=$('radarRing'), mapOv=$('mapOv');
+  var ov=$('radarOv'), ring=$('radarRing');
   if(ov){ov.style.display='flex'; ov.title=active?'Gun.js aktif':'Mencoba menghubungkan...';}
-  if(mapOv)mapOv.style.top='52px';
   updRadarTxt();
   if(active){
-    // Radar ring pulse
     if(scanInt)clearInterval(scanInt);
     scanInt=setInterval(function(){
       if(!ring)return;
       ring.style.animation='none';
-      ring.offsetHeight; // reflow
+      ring.offsetHeight;
       ring.style.animation='radarRing 2.5s ease-out forwards';
       updRadarTxt();
     },2500);
