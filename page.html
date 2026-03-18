@@ -597,7 +597,9 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
     </div>
   </div>
   <div class="main" id="mainArea">
-    <div class="map-sec" id="mapSec"><div id="map"></div><div class="map-ov">📍 <span id="mapCnt">0</span> <span id="mapNrby">ditemukan</span></div><div class="map-ul" id="mapUL"></div></div>
+    <div class="map-sec" id="mapSec"><div id="map"></div>
+      <div class="radar-ring" id="radarRing"></div>
+      <div class="radar-ov" id="radarOv" style="display:none"><div class="radar-dot"></div><span id="radarTxt">Menghubungkan...</span></div></div>
     <div class="resize-handle" id="resizeH"><span></span></div>
     <div class="chat-sec" id="chatSec">
       <div id="chatContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
@@ -1056,6 +1058,15 @@ function goToMyLocation(btn){
   }
 }
 function updMapUI(){updRadarTxt();}
+function updRadarTxt(){
+  var txt=$('radarTxt');if(!txt)return;
+  var online=Object.keys(conns).length;
+  var total=Object.keys(knownUsers).length;
+  if(!_gunReady){txt.textContent='📡 Menghubungkan...';return;}
+  if(total===0){txt.textContent='📡 Menunggu user lain...';}
+  else if(online>0){txt.textContent='🔗 '+online+' chat · 🌍 '+total+' di peta';}
+  else{txt.textContent='🌍 '+total+' user ditemukan';}
+}
 /* ── PEER ── */
 function initPeer(){
   if(typeof Peer==='undefined'){setTimeout(initPeer,400); return;}
@@ -1103,7 +1114,11 @@ function startDiscovery(){
       onGunPeer(data,uid);
     });
     // Republish tiap 5 detik agar ts fresh
-    discInt=setInterval(function(){gunPubSelf();},5000);
+    discInt=setInterval(function(){
+      gunPubSelf();
+      // Also do .once() scan to catch any entries .on() may have missed
+      if(_gunRoom)_gunRoom.map().once(function(data,uid){onGunPeer(data,uid);});
+    },4000);
     // Radar pulse
     if(scanInt)clearInterval(scanInt);
     var ring=$('radarRing'), ov=$('radarOv');
