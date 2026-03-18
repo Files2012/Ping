@@ -421,6 +421,24 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;font-size:12px;color:var(--tx);z-index:9999;box-shadow:0 7px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.3,.64,1);backdrop-filter:blur(10px);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
 
+
+/* Swipe-to-delete inbox item */
+.ci-wrap{position:relative;overflow:hidden;border-radius:12px;}
+.ci-del-bg{position:absolute;right:0;top:0;bottom:0;width:80px;background:#ff4757;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:12px;opacity:0;transition:opacity .2s;}
+.ci-wrap.swiping .ci-del-bg{opacity:1;}
+.ci-wrap .ci{transition:transform .2s cubic-bezier(.4,0,.2,1);}
+.ci-wrap.confirming .ci{transform:translateX(-80px);}
+
+/* Privacy toggle */
+.priv-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;background:var(--bg3);margin-bottom:8px;}
+.priv-info{flex:1;min-width:0;}
+.priv-title{font-size:13px;font-weight:600;color:var(--tx);}
+.priv-sub{font-size:10px;color:var(--txd);margin-top:2px;}
+.tog{width:42px;height:24px;border-radius:50px;background:#444;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;border:none;outline:none;}
+.tog.on{background:var(--a);}
+.tog::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.tog.on::after{left:21px;}
+
 @media(min-width:600px){.main{flex-direction:row;}.map-sec{flex:0 0 42%;}.chat-sec{flex:1;}.resize-handle{flex:0 0 10px;cursor:ew-resize;}}
 </style>
 </head>
@@ -493,6 +511,9 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
           <div class="s-sec"><div class="s-lbl" id="lConn">Koneksi</div>
             <button class="srow" onclick="showConnModal()"><div class="sr-ic" style="background:rgba(255,122,26,.15)">🔗</div><div class="sr-tx"><div class="sr-ti" id="sConn">Hubungkan Teman</div><div class="sr-su" id="sConnS">Masukkan atau bagikan ID</div></div><div class="sr-ar">›</div></button>
           </div>
+          <div class="s-sec"><div class="s-lbl" id="lPriv">Privasi</div>
+            <button class="srow" onclick="openSub('subPrivacy')"><div class="sr-ic" style="background:rgba(255,60,100,.15)">🔒</div><div class="sr-tx"><div class="sr-ti" id="sPriv">Privasi</div><div class="sr-su" id="sPrivS">Kelola izin</div></div><div class="sr-ar">›</div></button>
+          </div>
           <div class="s-sec"><div class="s-lbl" id="lInfo">Info</div>
             <button class="srow" onclick="openSub('subAbout')"><div class="sr-ic" style="background:rgba(100,160,255,.15)">ℹ️</div><div class="sr-tx"><div class="sr-ti" id="sAbt">Tentang</div><div class="sr-su">Ping v3.1</div></div><div class="sr-ar">›</div></button>
           </div>
@@ -542,6 +563,27 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
             <div class="ab-row"><span>Discovery</span><span class="ab-val">Gun.js (Global)</span></div>
             <div class="ab-row"><span>Map</span><span class="ab-val">OpenLayers + CartoDB</span></div>
             <div class="ab-row"><span>Server Chat</span><span class="ab-val">None ✓</span></div>
+          </div>
+        </div>
+        <!-- Privacy sub -->
+        <div class="sub" id="subPrivacy">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkPriv">Kembali</span></button>
+          <div style="padding:4px 8px 3px;font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.6px;font-weight:600" id="privTitle">Pengaturan Privasi</div>
+          <div style="padding:6px 8px 4px">
+            <div class="priv-row">
+              <div class="priv-info">
+                <div class="priv-title" id="privMapTitle">Tampil di Peta</div>
+                <div class="priv-sub" id="privMapSub">Orang lain bisa melihat profilmu di peta</div>
+              </div>
+              <button class="tog on" id="togMap" onclick="togglePriv('map',this)"></button>
+            </div>
+            <div class="priv-row">
+              <div class="priv-info">
+                <div class="priv-title" id="privChatTitle">Terima Permintaan Chat</div>
+                <div class="priv-sub" id="privChatSub">Orang lain bisa memulai chat denganmu</div>
+              </div>
+              <button class="tog on" id="togChat" onclick="togglePriv('chat',this)"></button>
+            </div>
           </div>
         </div>
       </div>
@@ -624,8 +666,8 @@ var CHUNK=12000, GUN_ROOM='ping_v31';
 /* ── I18N ── */
 var LANG='id';
 var I18N={
-  id:{ld:'Memeriksa sesi...',sIn:'Masuk',sUp:'Daftar',uname:'Username',pwd:'Password',remT:'Ingat Saya',remS:'Tetap login',lgBtn:'Masuk →',rgBtn:'Buat Akun →',bkHome:'Halaman utama',dspName:'Nama Tampilan',minPwd:'Min 4 karakter',chAv:'Pilih Avatar',noAcc:'Belum punya akun?',hasAcc:'Sudah punya akun?',toReg:'Daftar',toLgn:'Masuk',sub:'P2P Chat · Live Map · Tanpa Nomor HP',chatTab:'💬 Chat',setTab:'⚙ Settings',lgout:'↩ Keluar',ibTxt:'Belum ada chat',ibSub:'Tap user di peta untuk chat',noChatTxt:'Pilih user untuk mulai chat',pubBtn:'🌐 Public Room',grpBtn:'🕸️ Buat Grup',lApp:'Tampilan',sThm:'Tema',sLng:'Bahasa',lAcc:'Akun',sProf:'Profil',lConn:'Koneksi',sConn:'Hubungkan Teman',sConnS:'Masukkan atau bagikan ID',lInfo:'Info',sAbt:'Tentang',bk:'Kembali',chThm:'Pilih Tema',chLng:'Pilih Bahasa',lAv:'Emoji Avatar (jika tidak ada foto)',lNm:'Nama',sav:'Simpan',tapLogo:'Tap logo untuk surprise 🎵',playing:'▶ Diputar — tap untuk stop',grpMT:'Buat Grup',grpMS:'Pilih anggota, ikon, dan nama grup',lSelM:'Pilih Anggota',lGIcon:'Ikon Grup',lGName:'Nama Grup',cancel:'Batal',create:'🕸️ Buat',noPeers:'Belum ada teman terhubung.',lMyId:'ID Kamu',lFrId:'ID Teman',cp:'Salin',conn:'Hubungkan →',close:'Tutup',connSub:'Bagikan ID atau masukkan ID teman.',on:'Online',off:'Offline',stOnTip:'Online — klik untuk disconnect',stOffTip:'Offline — klik untuk reconnect',nearby:'ditemukan',tmsg:'Ketik pesan...',gmsg:'Pesan ke grup...',pmsg:'Broadcast pesan...',today:'Hari ini',rep:'↩ Balas',cpMsg:'📋 Salin',clrChat:'🗑️ Hapus Chat',clsChat:'✕ Tutup Chat',grpInfo:'ℹ️ Info Grup',delGrp:'🚫 Hapus Grup',admPanel:'👑 Admin Panel',mems:'anggota',adm:'Admin',you:'Kamu',noMsg:'Belum ada pesan',tCp:'📋 ID disalin!',tLocD:'📍 Akses lokasi ditolak',tLocN:'📍 Lokasi tidak tersedia',tRecS:'Rekaman terlalu pendek!',tMic:'❌ Tidak bisa akses mikrofon',tFile:'❌ File terlalu besar',tConn:'🔗 Berhasil terhubung!',tTO:'❌ Timeout',tOff:'🔴 Offline',tOn:'🟢 Online!',tSav:'✅ Profil disimpan',tGrpC:'✅ Grup dibuat',tGrpD:'🗑️ Grup dihapus',tKick:'👢 Dikeluarkan dari grup',tLang:'🇮🇩 Bahasa Indonesia aktif',photoHint:'Tap foto untuk upload'},
-  en:{ld:'Checking session...',sIn:'Sign In',sUp:'Sign Up',uname:'Username',pwd:'Password',remT:'Remember Me',remS:'Stay signed in',lgBtn:'Sign In →',rgBtn:'Create Account →',bkHome:'Homepage',dspName:'Display Name',minPwd:'Min 4 characters',chAv:'Choose Avatar',noAcc:"Don't have an account?",hasAcc:'Already have an account?',toReg:'Sign Up',toLgn:'Sign In',sub:'P2P Chat · Live Map · No Phone Number',chatTab:'💬 Chat',setTab:'⚙ Settings',lgout:'↩ Logout',ibTxt:'No conversations yet',ibSub:'Tap a user on the map to chat',noChatTxt:'Select a user to start chatting',pubBtn:'🌐 Public Room',grpBtn:'🕸️ Create Group',lApp:'Appearance',sThm:'Theme',sLng:'Language',lAcc:'Account',sProf:'Profile',lConn:'Connection',sConn:'Connect Friend',sConnS:'Enter or share an ID',lInfo:'Info',sAbt:'About',bk:'Back',chThm:'Choose Theme',chLng:'Choose Language',lAv:'Emoji Avatar (if no photo)',lNm:'Name',sav:'Save',tapLogo:'Tap logo for a surprise 🎵',playing:'▶ Playing — tap to stop',grpMT:'Create Group',grpMS:'Select members, icon, and name',lSelM:'Select Members',lGIcon:'Group Icon',lGName:'Group Name',cancel:'Cancel',create:'🕸️ Create',noPeers:'No friends connected yet.',lMyId:'Your ID',lFrId:"Friend's ID",cp:'Copy',conn:'Connect →',close:'Close',connSub:'Share your ID or enter a friend\'s ID.',on:'Online',off:'Offline',stOnTip:'Online — click to disconnect',stOffTip:'Offline — click to reconnect',nearby:'nearby',tmsg:'Type a message...',gmsg:'Message to group...',pmsg:'Broadcast message...',today:'Today',rep:'↩ Reply',cpMsg:'📋 Copy',clrChat:'🗑️ Clear Chat',clsChat:'✕ Close Chat',grpInfo:'ℹ️ Group Info',delGrp:'🚫 Delete Group',admPanel:'👑 Admin Panel',mems:'members',adm:'Admin',you:'You',noMsg:'No messages yet',tCp:'📋 ID copied!',tLocD:'📍 Location access denied',tLocN:'📍 Location not available',tRecS:'Recording too short!',tMic:'❌ Cannot access microphone',tFile:'❌ File too large',tConn:'🔗 Connected!',tTO:'❌ Timeout',tOff:'🔴 Offline',tOn:'🟢 Online!',tSav:'✅ Profile saved',tGrpC:'✅ Group created',tGrpD:'🗑️ Group deleted',tKick:'👢 Kicked from group',tLang:'🇺🇸 English activated',photoHint:'Tap photo to upload'}
+  id:{ld:'Memeriksa sesi...',sIn:'Masuk',sUp:'Daftar',uname:'Username',pwd:'Password',remT:'Ingat Saya',remS:'Tetap login',lgBtn:'Masuk →',rgBtn:'Buat Akun →',bkHome:'Halaman utama',dspName:'Nama Tampilan',minPwd:'Min 4 karakter',chAv:'Pilih Avatar',noAcc:'Belum punya akun?',hasAcc:'Sudah punya akun?',toReg:'Daftar',toLgn:'Masuk',sub:'P2P Chat · Live Map · Tanpa Nomor HP',chatTab:'💬 Chat',setTab:'⚙ Settings',lgout:'↩ Keluar',ibTxt:'Belum ada chat',ibSub:'Tap user di peta untuk chat',noChatTxt:'Pilih user untuk mulai chat',pubBtn:'🌐 Public Room',grpBtn:'🕸️ Buat Grup',lApp:'Tampilan',sThm:'Tema',sLng:'Bahasa',lAcc:'Akun',sProf:'Profil',lConn:'Koneksi',sConn:'Hubungkan Teman',sConnS:'Masukkan atau bagikan ID',lInfo:'Info',sAbt:'Tentang',bk:'Kembali',chThm:'Pilih Tema',chLng:'Pilih Bahasa',lAv:'Emoji Avatar (jika tidak ada foto)',lNm:'Nama',sav:'Simpan',tapLogo:'Tap logo untuk surprise 🎵',playing:'▶ Diputar — tap untuk stop',grpMT:'Buat Grup',grpMS:'Pilih anggota, ikon, dan nama grup',lSelM:'Pilih Anggota',lGIcon:'Ikon Grup',lGName:'Nama Grup',cancel:'Batal',create:'🕸️ Buat',noPeers:'Belum ada teman terhubung.',lMyId:'ID Kamu',lFrId:'ID Teman',cp:'Salin',conn:'Hubungkan →',close:'Tutup',connSub:'Bagikan ID atau masukkan ID teman.',on:'Online',off:'Offline',stOnTip:'Online — klik untuk disconnect',stOffTip:'Offline — klik untuk reconnect',nearby:'ditemukan',tmsg:'Ketik pesan...',gmsg:'Pesan ke grup...',pmsg:'Broadcast pesan...',today:'Hari ini',rep:'↩ Balas',cpMsg:'📋 Salin',clrChat:'🗑️ Hapus Chat',clsChat:'✕ Tutup Chat',grpInfo:'ℹ️ Info Grup',delGrp:'🚫 Hapus Grup',admPanel:'👑 Admin Panel',mems:'anggota',adm:'Admin',you:'Kamu',noMsg:'Belum ada pesan',tCp:'📋 ID disalin!',tLocD:'📍 Akses lokasi ditolak',tLocN:'📍 Lokasi tidak tersedia',tRecS:'Rekaman terlalu pendek!',tMic:'❌ Tidak bisa akses mikrofon',tFile:'❌ File terlalu besar',tConn:'🔗 Berhasil terhubung!',tTO:'❌ Timeout',tOff:'🔴 Offline',tOn:'🟢 Online!',tSav:'✅ Profil disimpan',tGrpC:'✅ Grup dibuat',tGrpD:'🗑️ Grup dihapus',tKick:'👢 Dikeluarkan dari grup',tLang:'🇮🇩 Bahasa Indonesia aktif',photoHint:'Tap foto untuk upload',lPriv:'Privasi',sPriv:'Privasi',sPrivS:'Kelola izin',privTitle:'Pengaturan Privasi',privMapTitle:'Tampil di Peta',privMapSub:'Orang lain bisa melihat profilmu di peta',privChatTitle:'Terima Permintaan Chat',privChatSub:'Orang lain bisa memulai chat denganmu',tPrivMap:'🗺️ Lokasi di peta ',tPrivChat:'💬 Permintaan chat ',enabled:'aktif',disabled:'nonaktif',addMember:'Tambah Anggota',allKnown:'Semua pengguna dikenal',noneKnown:'Belum ada pengguna dikenal',swipeHint:'Swipe kiri untuk hapus'},
+  en:{ld:'Checking session...',sIn:'Sign In',sUp:'Sign Up',uname:'Username',pwd:'Password',remT:'Remember Me',remS:'Stay signed in',lgBtn:'Sign In →',rgBtn:'Create Account →',bkHome:'Homepage',dspName:'Display Name',minPwd:'Min 4 characters',chAv:'Choose Avatar',noAcc:"Don't have an account?",hasAcc:'Already have an account?',toReg:'Sign Up',toLgn:'Sign In',sub:'P2P Chat · Live Map · No Phone Number',chatTab:'💬 Chat',setTab:'⚙ Settings',lgout:'↩ Logout',ibTxt:'No conversations yet',ibSub:'Tap a user on the map to chat',noChatTxt:'Select a user to start chatting',pubBtn:'🌐 Public Room',grpBtn:'🕸️ Create Group',lApp:'Appearance',sThm:'Theme',sLng:'Language',lAcc:'Account',sProf:'Profile',lConn:'Connection',sConn:'Connect Friend',sConnS:'Enter or share an ID',lInfo:'Info',sAbt:'About',bk:'Back',chThm:'Choose Theme',chLng:'Choose Language',lAv:'Emoji Avatar (if no photo)',lNm:'Name',sav:'Save',tapLogo:'Tap logo for a surprise 🎵',playing:'▶ Playing — tap to stop',grpMT:'Create Group',grpMS:'Select members, icon, and name',lSelM:'Select Members',lGIcon:'Group Icon',lGName:'Group Name',cancel:'Cancel',create:'🕸️ Create',noPeers:'No friends connected yet.',lMyId:'Your ID',lFrId:"Friend's ID",cp:'Copy',conn:'Connect →',close:'Close',connSub:'Share your ID or enter a friend\'s ID.',on:'Online',off:'Offline',stOnTip:'Online — click to disconnect',stOffTip:'Offline — click to reconnect',nearby:'nearby',tmsg:'Type a message...',gmsg:'Message to group...',pmsg:'Broadcast message...',today:'Today',rep:'↩ Reply',cpMsg:'📋 Copy',clrChat:'🗑️ Clear Chat',clsChat:'✕ Close Chat',grpInfo:'ℹ️ Group Info',delGrp:'🚫 Delete Group',admPanel:'👑 Admin Panel',mems:'members',adm:'Admin',you:'You',noMsg:'No messages yet',tCp:'📋 ID copied!',tLocD:'📍 Location access denied',tLocN:'📍 Location not available',tRecS:'Recording too short!',tMic:'❌ Cannot access microphone',tFile:'❌ File too large',tConn:'🔗 Connected!',tTO:'❌ Timeout',tOff:'🔴 Offline',tOn:'🟢 Online!',tSav:'✅ Profile saved',tGrpC:'✅ Group created',tGrpD:'🗑️ Group deleted',tKick:'👢 Kicked from group',tLang:'🇺🇸 English activated',photoHint:'Tap photo to upload',lPriv:'Privacy',sPriv:'Privacy',sPrivS:'Manage permissions',privTitle:'Privacy Settings',privMapTitle:'Show on Map',privMapSub:'Others can see your profile on the map',privChatTitle:'Accept Chat Requests',privChatSub:'Others can start a chat with you',tPrivMap:'🗺️ Map visibility ',tPrivChat:'💬 Chat requests ',enabled:'on',disabled:'off',addMember:'Add Member',allKnown:'All known users',noneKnown:'No known users yet',swipeHint:'Swipe left to delete'}
 };
 function T(k){return (I18N[LANG]||I18N.id)[k]||k;}
 /* ── STATE ── */
@@ -638,6 +680,26 @@ var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
 var gunInst=null, DISC='ping_disc_v31', discInt=null;
 var _admGid=null, _admIcon=null;
+/* Privacy settings */
+var privacy={map:true,chat:true};
+function loadPrivacy(){
+  var p=ls('privacy',{map:true,chat:true});
+  privacy=p;
+  var tm=$('togMap'),tc=$('togChat');
+  if(tm)tm.classList.toggle('on',privacy.map);
+  if(tc)tc.classList.toggle('on',privacy.chat);
+}
+function togglePriv(key,btn){
+  privacy[key]=!privacy[key];
+  btn.classList.toggle('on',privacy[key]);
+  lsw('privacy',privacy);
+  showToast(T('tPriv'+key.charAt(0).toUpperCase()+key.slice(1))+(privacy[key]?T('enabled'):T('disabled')));
+  if(key==='map'){
+    /* Re-publish or remove from Gun */
+    if(privacy.map){gunPubSelf();}
+    else if(_gunSelf){try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}}
+  }
+}
 /* ── STORAGE ── */
 function ls(k,d){try{var v=localStorage.getItem('pg_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
 function lsw(k,v){try{localStorage.setItem('pg_'+k,JSON.stringify(v));}catch(e){}}
@@ -872,7 +934,7 @@ function startApp(){
   chatMsgs=ls(uk('chatHistory'),{});
   groups=ls(uk('groups'),{});
   knownUsers=ls(uk('knownUsers'),{});
-  updInbox(); initMap(); initPeer();
+  loadPrivacy(); updInbox(); initMap(); initPeer();
 }
 /* ── MAP — OpenLayers ── */
 var olPopupOverlay=null,olPopupEl=null;
@@ -1073,12 +1135,12 @@ function handleMsg(from,d){
     lsw(uk('knownUsers'),knownUsers); updMarker(from,knownUsers[from]); updInbox(); if(activePid===from)updChatHd(); return;
   }
   if(d.type==='reqPresence'){jsend(from,{type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng}); return;}
-  if(d.type==='chat'){rcvMsg(from,d); return;}
+  if(d.type==='chat'){if(!privacy.chat&&d.sub==='dm'&&!chatMsgs[from])return; rcvMsg(from,d); return;}
   if(d.type==='media_chunk'){onMediaChunk(from,d); return;}
   if(d.type==='vn_chunk'){onVNChunk(from,d); return;}
   if(d.type==='grp_update'){
     var g=groups[d.gid];
-    if(g){if(d.name)g.name=d.name; if(d.icon)g.icon=d.icon; if(d.admins)g.admins=d.admins; lsw(uk('groups'),groups); if(activePid===d.gid&&activeChatType==='group')renderGrpChat(); updInbox(); showToast('⚙️ Grup "'+g.name+'" diperbarui');}
+    if(g){if(d.name)g.name=d.name; if(d.icon)g.icon=d.icon; if(d.admins)g.admins=d.admins; if(d.members)g.members=d.members; lsw(uk('groups'),groups); if(activePid===d.gid&&activeChatType==='group')renderGrpChat(); updInbox(); showToast('⚙️ Grup "'+g.name+'" diperbarui');}
     return;
   }
   if(d.type==='grp_kick'){
@@ -1304,6 +1366,11 @@ function updInbox(){
     var ci=document.createElement('div'); ci.className='ci'+(activePid===gid?' act':'');
     ci.style.animation='fadeInUp .25s '+(idx*.04)+'s both';
     ci.onclick=function(){activePid=gid; activeChatType='group'; closeSb(); renderGrpChat();};
+    /* wrap in swipeable container */
+    var wrap=document.createElement('div'); wrap.className='ci-wrap';
+    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='🗑️';
+    wrap.appendChild(delBg); wrap.appendChild(ci);
+    addSwipeDelete(wrap,function(){delGroup(gid);});
     ci.innerHTML='<div class="ci-grp-av" style="background:var(--adim)">'+(g.icon||'🕸️')+'</div>'+
       '<div class="ci-info"><div class="ci-name">'+esc(g.name)+'</div>'+
       '<div class="ci-prev">'+(last?(last.text||'📎').substring(0,28):T('grpBtn'))+'</div></div>'+
@@ -1316,6 +1383,14 @@ function updInbox(){
     var ci=document.createElement('div'); ci.className='ci'+(activePid===uid&&activeChatType==='dm'?' act':'');
     ci.style.animation='fadeInUp .25s '+(idx*.04)+'s both';
     ci.onclick=function(){openChatWith(uid);};
+    var wrap=document.createElement('div'); wrap.className='ci-wrap';
+    var delBg=document.createElement('div'); delBg.className='ci-del-bg'; delBg.innerHTML='🗑️';
+    wrap.appendChild(delBg); wrap.appendChild(ci);
+    addSwipeDelete(wrap,function(){
+      delete chatMsgs[uid]; saveChatHistory();
+      if(activePid===uid)closeChat();
+      updInbox(); showToast('🗑️ Hapus');
+    });
     var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover">':u.avatar;
     ci.innerHTML='<div class="ci-av" style="background:'+u.color+'22;color:'+u.color+'">'+avHtml+'</div>'+
       '<div class="ci-info"><div class="ci-name">'+esc(u.name)+'</div>'+
@@ -1325,20 +1400,66 @@ function updInbox(){
     list.appendChild(ci); idx++;
   });
 }
+
+function addSwipeDelete(wrap,onDelete){
+  var startX=0,curX=0,dragging=false,confirmed=false;
+  var ci=wrap.querySelector('.ci');
+  var threshold=60;
+  function onStart(e){
+    var t=e.touches?e.touches[0]:e;
+    startX=t.clientX;dragging=true;confirmed=false;
+    ci.style.transition='none';
+  }
+  function onMove(e){
+    if(!dragging)return;
+    var t=e.touches?e.touches[0]:e;
+    curX=Math.min(0,t.clientX-startX);
+    ci.style.transform='translateX('+curX+'px)';
+    wrap.classList.toggle('swiping',curX<-10);
+    if(curX<-threshold&&!confirmed){confirmed=true;wrap.classList.add('confirming');}
+    if(curX>-threshold&&confirmed){confirmed=false;wrap.classList.remove('confirming');}
+  }
+  function onEnd(){
+    if(!dragging)return;dragging=false;
+    ci.style.transition='';
+    if(confirmed){
+      wrap.style.transition='opacity .3s,transform .3s';
+      wrap.style.opacity='0';wrap.style.transform='translateX(-100%)';
+      setTimeout(onDelete,300);
+    }else{
+      ci.style.transform='';wrap.classList.remove('swiping','confirming');
+    }
+  }
+  wrap.addEventListener('touchstart',onStart,{passive:true});
+  wrap.addEventListener('touchmove',onMove,{passive:true});
+  wrap.addEventListener('touchend',onEnd);
+  /* Mouse fallback */
+  wrap.addEventListener('mousedown',onStart);
+  wrap.addEventListener('mousemove',onMove);
+  wrap.addEventListener('mouseup',onEnd);
+  wrap.addEventListener('mouseleave',onEnd);
+}
 function saveChatHistory(){lsw(uk('chatHistory'),chatMsgs);}
 function openPub(){closeSb(); activePid='__pub__'; activeChatType='public'; renderPubChat();}
 /* ── GROUP CREATE ── */
 function showCreateGroup(){
   var list=$('peerList'); list.innerHTML='';
-  var pids=Object.keys(conns);
-  if(pids.length===0){list.innerHTML='<div style="font-size:12px;color:var(--txd);text-align:center;padding:14px">'+T('noPeers')+'</div>';}
-  else{
-    pids.forEach(function(pid){
-      var u=knownUsers[pid]||{name:pid.substring(0,12),avatar:'👤',color:'#888'}, on=!!conns[pid];
+  /* Merge: connected peers + all known users (even offline) */
+  var seen={}, allPids=[];
+  Object.keys(conns).forEach(function(pid){if(!seen[pid]){seen[pid]=true;allPids.push(pid);}});
+  Object.keys(knownUsers).forEach(function(pid){if(!seen[pid]&&pid!==myId){seen[pid]=true;allPids.push(pid);}});
+  if(allPids.length===0){
+    list.innerHTML='<div style="font-size:12px;color:var(--txd);text-align:center;padding:14px">'+T('noneKnown')+'</div>';
+  }else{
+    /* Sort: online first */
+    allPids.sort(function(a,b){return (!!conns[b])-(!!conns[a]);});
+    allPids.forEach(function(pid){
+      var u=knownUsers[pid]||{name:pid.substring(0,12),avatar:'👤',color:'#888',photo:''};
+      var on=!!conns[pid];
       var item=document.createElement('div'); item.className='peer-item'; item.dataset.pid=pid;
       var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':u.avatar;
       item.innerHTML='<div class="peer-item-av" style="background:'+u.color+'22;color:'+u.color+'">'+avHtml+'</div>'+
-        '<div class="peer-item-name">'+esc(u.name)+'</div>'+
+        '<div class="peer-item-name">'+esc(u.name||pid.substring(0,12))+'</div>'+
         '<div class="peer-item-dot'+(on?'':' off')+'"></div><div class="peer-check"></div>';
       item.onclick=function(){item.classList.toggle('sel'); item.querySelector('.peer-check').textContent=item.classList.contains('sel')?'✓':'';};
       list.appendChild(item);
@@ -1374,6 +1495,74 @@ function delGroup(gid){
   lsw(uk('groups'),groups); saveChatHistory();
   closeChat(); updInbox(); showToast(T('tGrpD'));
 }
+
+/* Add member to existing group (online or offline) */
+function showAddMember(gid){
+  var g=groups[gid]; if(!g)return;
+  var old=document.getElementById('addMembPanel'); if(old)old.remove();
+  var panel=document.createElement('div'); panel.className='gi-panel'; panel.id='addMembPanel';
+  panel.onclick=function(e){if(e.target===panel)panel.remove();};
+  /* Build card */
+  var card=document.createElement('div'); card.className='gi-card';
+  /* Header */
+  var hd=document.createElement('div'); hd.className='gi-hd';
+  hd.innerHTML='<div class="gi-av">\uD83D\uDC64</div>'+
+    '<div class="gi-info"><div class="gi-name">Tambah Anggota</div><div class="gi-meta">'+esc(g.name)+'</div></div>';
+  var xBtn=document.createElement('button'); xBtn.className='gi-x'; xBtn.textContent='\u00d7';
+  xBtn.onclick=function(){panel.remove();};
+  hd.appendChild(xBtn); card.appendChild(hd);
+  /* Member list */
+  var sec=document.createElement('div'); sec.className='gi-sec'; sec.style.paddingTop='8px';
+  var seen={};g.members.forEach(function(m){seen[m]=true;});
+  var allPids=[];
+  Object.keys(conns).forEach(function(pid){if(!seen[pid])allPids.push(pid);});
+  Object.keys(knownUsers).forEach(function(pid){if(!seen[pid]&&allPids.indexOf(pid)<0&&pid!==myId)allPids.push(pid);});
+  if(allPids.length===0){
+    var empty=document.createElement('div');
+    empty.style.cssText='font-size:12px;color:var(--txd);text-align:center;padding:14px';
+    empty.textContent='Tidak ada pengguna lain';
+    sec.appendChild(empty);
+  }else{
+    allPids.sort(function(a,b){return (!!conns[b])-(!!conns[a]);});
+    allPids.forEach(function(pid){
+      var u=knownUsers[pid]||{name:pid.substring(0,12),avatar:'\uD83D\uDC64',color:'#888'};
+      var on=!!conns[pid];
+      var row=document.createElement('div');
+      row.className='adm-member'; row.style.cursor='pointer';
+      var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:28px;height:28px;border-radius:50%;object-fit:cover">':(u.avatar||'\uD83D\uDC64');
+      row.innerHTML='<div class="adm-m-av" style="background:'+esc(u.color||'#888')+'22">'+avHtml+'</div>'+
+        '<div class="adm-m-info"><div class="adm-m-name">'+esc(u.name||'User')+'</div>'+
+        '<div class="adm-m-sub"><span class="adm-m-dot'+(on?' on':'')+'"></span>'+(on?T('on'):T('off'))+'</div></div>'+
+        '<div style="font-size:18px;color:var(--a)">+</div>';
+      row.onclick=(function(p,r){return function(){doAddMember(gid,p,r);};})(pid,row);
+      sec.appendChild(row);
+    });
+  }
+  card.appendChild(sec);
+  panel.appendChild(card);
+  document.body.appendChild(panel);
+}
+function doAddMember(gid,pid,row){
+  var g=groups[gid]; if(!g)return;
+  if(g.members.indexOf(pid)>=0){showToast('Sudah ada di grup'); return;}
+  g.members.push(pid);
+  lsw(uk('groups'),groups);
+  /* Notify if online */
+  jsend(pid,{type:'chat',sub:'group',gid:gid,gname:g.name,gicon:g.icon||'🕸️',
+    text:'👥 Kamu ditambahkan ke grup "'+g.name+'"',
+    from:myId,time:Date.now(),senderName:myProfile.name});
+  /* Broadcast to existing members */
+  g.members.filter(function(m){return m!==myId&&m!==pid;}).forEach(function(m){
+    jsend(m,{type:'grp_update',gid:gid,name:g.name,icon:g.icon,admins:g.admins,members:g.members});
+  });
+  var u=knownUsers[pid]||{name:pid.substring(0,12)};
+  showToast('✅ '+esc(u.name)+' ditambahkan!');
+  if(row)row.style.opacity='0.35';
+  /* Refresh admin panel if open */
+  var adm=document.getElementById('admPanel');
+  if(adm){adm.remove(); showAdmPanel(gid);}
+}
+
 /* ── GROUP INFO (read-only for non-admins) ── */
 function showGrpInfo(gid){
   if(isAdmin(gid)){showAdmPanel(gid); return;}
@@ -1461,7 +1650,7 @@ function showAdmPanel(gid){
     '</div>'+
     /* Section 2: Kelola Anggota */
     '<div class="adm-sec">'+
-    '<div class="adm-sec-lbl">👥 Kelola Anggota ('+mems.length+')</div>'+
+    '<div class="adm-sec-lbl" style="display:flex;align-items:center;justify-content:space-between">\uD83D\uDC65 Kelola Anggota ('+mems.length+')<button id="addMemBtn" data-gid="'+esc(gid)+'" style="font-size:10px;background:var(--adim);border:1px solid var(--aglow);color:var(--a);border-radius:7px;padding:3px 9px;cursor:pointer;font-weight:600">+ Tambah</button></div>'+
     mRows+
     '</div>'+
     /* Section 3: Danger Zone */
@@ -1471,6 +1660,11 @@ function showAdmPanel(gid){
     '</div>'+
     '</div>';
   document.body.appendChild(panel);
+  var addBtn=document.getElementById('addMemBtn');
+  if(addBtn){
+    var _gid=gid;
+    addBtn.onclick=function(){showAddMember(_gid);};
+  }
 }
 function admPickIcon(el,ic){
   _admIcon=ic;
