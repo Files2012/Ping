@@ -183,6 +183,12 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .status-dot.offline .dot-inner{background:#ff4757;box-shadow:0 0 8px #ff4757;animation:none;}
 .id-badge{display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:50px;padding:5px 12px;font-size:10px;color:var(--txd);cursor:pointer;transition:all .2s;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace;}
 .id-badge:hover{background:var(--adim);border-color:var(--a);color:var(--a);}
+/* Radar / scan overlay on map */
+.radar-ov{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);border:1px solid var(--aglow);border-radius:12px;padding:7px 13px;font-size:11px;color:var(--a);z-index:501;display:flex;align-items:center;gap:7px;transition:all .3s;}
+.radar-dot{width:8px;height:8px;border-radius:50%;background:var(--a);flex-shrink:0;animation:radarBlink .9s ease-in-out infinite;}
+@keyframes radarBlink{0%,100%{opacity:1;box-shadow:0 0 6px var(--a)}50%{opacity:.35;box-shadow:none}}
+.radar-ring{position:absolute;top:10px;left:10px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--a);animation:radarRing 2.5s ease-out infinite;opacity:0;pointer-events:none;z-index:500;}
+@keyframes radarRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(22);opacity:0}}
 .conn-badge{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:50px;padding:4px 11px;font-size:10px;color:var(--txd);}
 .conn-spin{width:7px;height:7px;border:1.5px solid var(--bd);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
 /* Main */
@@ -540,7 +546,16 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
     </div>
   </div>
   <div class="main" id="mainArea">
-    <div class="map-sec" id="mapSec"><div id="map"></div><div class="map-ov">📍 <span id="mapCnt">0</span> <span id="mapNrby">ditemukan</span></div><div class="map-ul" id="mapUL"></div></div>
+    <div class="map-sec" id="mapSec">
+      <div id="map"></div>
+      <div class="radar-ring" id="radarRing"></div>
+      <div class="radar-ov" id="radarOv" style="display:none">
+        <div class="radar-dot"></div>
+        <span id="radarTxt">Scanning...</span>
+      </div>
+      <div class="map-ov" id="mapOv" style="top:10px;left:10px;">📍 <span id="mapCnt">0</span> <span id="mapNrby">ditemukan</span></div>
+      <div class="map-ul" id="mapUL"></div>
+    </div>
     <div class="resize-handle" id="resizeH"><span></span></div>
     <div class="chat-sec" id="chatSec">
       <div id="chatContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
@@ -605,7 +620,15 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 var AVTS=['😎','🐼','🦊','🐸','🤖','👾','🌙','⚡','🔥','💎','🎮','🎵','🚀','🌈','🎯','🦄','🐧','🎸','👻','😀'];
 var CLRS=['#FF7A1A','#FF4757','#2ED573','#1E90FF','#FFA502','#A855F7','#EC4899','#14B8A6','#F59E0B','#8B5CF6'];
 var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','🏆','💡','🌍','🛡️','⚡','🎉'];
-var CHUNK=12000, GUN_ROOM='ping_v31';
+var CHUNK=12000;
+var GUN_ROOM='ping_global_v31'; // shared public room
+var GUN_RELAYS=[
+  'https://gun-manhattan.herokuapp.com/gun',
+  'https://gunjs.herokuapp.com/gun',
+  'https://gun-us.herokuapp.com/gun',
+  'https://peer.wallie.io/gun',
+  'https://plankton.school/gun'
+];
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -621,7 +644,8 @@ var activePid=null, activeChatType='dm';
 var myLat=0, myLng=0, leafMap=null, myMarker=null, userMarkers={};
 var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
-var gunInst=null, DISC='ping_disc_v31', discInt=null;
+var gunInst=null, DISC='ping_disc_v31', discInt=null, scanInt=null;
+var _scanCount=0, _gunReady=false, _bchan=null;
 var _admGid=null, _admIcon=null;
 /* ── STORAGE ── */
 function ls(k,d){try{var v=localStorage.getItem('pg_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
@@ -833,7 +857,10 @@ function saveProfile(){
   if(ae){myProfile.avatar=ae.textContent; myProfile.color=CLRS[AVTS.indexOf(myProfile.avatar)%CLRS.length]||CLRS[0];}
   lsw('currentUser',myProfile);
   var accs=ls('accounts',{}); if(accs[_currUser]){accs[_currUser].profile=myProfile; lsw('accounts',accs);}
-  updSbProf(); broadcastPresence(); showToast(T('tSav'));
+  updSbProf(); broadcastPresence();
+  // Republish full profile to Gun so everyone on map sees updated info
+  if(_gunReady)gunPubSelf();
+  showToast(T('tSav'));
 }
 /* ── EASTER EGG ── */
 function toggleEgg(){
@@ -946,41 +973,143 @@ function initPeer(){
   }
   tryCreate(ownId);
 }
-/* ── DISCOVERY ── */
+/* ════════════════════════════════════════
+   GUN.JS DISCOVERY — Semua user masuk peta
+   ════════════════════════════════════════
+   Alur:
+   1. Saat online → publish diri ke Gun room (id, name, avatar, lat, lng, ts)
+   2. Live listener .on() → tiap ada user baru / update langsung muncul di peta
+   3. P2P connect (PeerJS) hanya dipanggil agar bisa chat
+   4. Setiap 5 detik republish supaya ts fresh (stale = 3 menit)
+*/
+var _gunRoom=null, _gunSelf=null, _liveMap=null;
+var STALE_MS=180000; // 3 menit
+
 function startDiscovery(){
-  if(typeof Gun!=='undefined'){
-    try{
-      gunInst=Gun(['https://gun-manhattan.herokuapp.com/gun','https://gunjs.herokuapp.com/gun']);
-      var room=gunInst.get(GUN_ROOM);
-      pubSelf(room); scanPeers(room);
-      discInt=setInterval(function(){pubSelf(room); scanPeers(room);},8000);
-      return;
-    }catch(e){}
+  if(typeof Gun==='undefined'){
+    // Gun belum load — coba lagi 1 detik
+    setTimeout(startDiscovery,1000); return;
   }
-  localDisc();
+  try{
+    gunInst=Gun(GUN_RELAYS);
+    _gunRoom=gunInst.get(GUN_ROOM);
+    _gunSelf=_gunRoom.get(myId);
+    _gunReady=true;
+    // Publish diri sekarang
+    gunPubSelf();
+    // Live listener — masuk ke map segera saat ada user baru / update
+    _liveMap=_gunRoom.map();
+    _liveMap.on(function(data,uid){
+      onGunUser(data,uid);
+    });
+    // Republish setiap 5 detik agar ts fresh + refresh scan
+    discInt=setInterval(function(){
+      gunPubSelf();
+    },5000);
+    showRadar(true);
+    showToast('📡 Gun.js aktif — scanning seluruh dunia...');
+  }catch(e){
+    console.warn('Gun.js error:',e);
+    showRadar(false);
+  }
 }
-function pubSelf(room){
-  if(!myId)return;
-  room.get(myId).put({name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',id:myId,ts:Date.now()});
+
+function gunPubSelf(){
+  if(!_gunSelf||!myId)return;
+  try{
+    _gunSelf.put({
+      id:myId,
+      name:myProfile.name,
+      avatar:myProfile.avatar,
+      color:myProfile.color,
+      photo:myProfile.photo||'',
+      lat:myLat||0,
+      lng:myLng||0,
+      ts:Date.now()
+    });
+  }catch(e){}
 }
-function scanPeers(room){
-  if(!myPeer||!myId)return;
-  room.map().once(function(data,uid){
-    if(!data||!data.id||data.id===myId)return;
-    if(Date.now()-data.ts>90000)return;
-    if(!knownUsers[uid])knownUsers[uid]={name:data.name||'User',avatar:data.avatar||'👤',color:data.color||CLRS[0],photo:data.photo||''};
-    if(!conns[uid])try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
+
+function onGunUser(data,uid){
+  if(!data||!data.id)return;
+  if(data.id===myId)return;          // skip diri sendiri
+  var now=Date.now();
+  // Hapus dari peta jika stale > 3 menit
+  if(data.ts&&(now-data.ts>STALE_MS)){
+    if(userMarkers[uid]&&leafMap){
+      try{leafMap.removeLayer(userMarkers[uid]);}catch(e){}
+      delete userMarkers[uid];
+    }
+    delete knownUsers[uid];
+    lsw(uk('knownUsers'),knownUsers);
+    updMapUI(); updRadarTxt(); return;
+  }
+  // Simpan / update knownUsers
+  var isNew=!knownUsers[uid];
+  knownUsers[uid]=Object.assign(knownUsers[uid]||{},{
+    name:data.name||'User',
+    avatar:data.avatar||'👤',
+    color:data.color||CLRS[0],
+    photo:data.photo||'',
+    lat:data.lat||0,
+    lng:data.lng||0,
+    _ts:data.ts
   });
+  lsw(uk('knownUsers'),knownUsers);
+  // Pasang / update marker di peta — bahkan sebelum P2P connect
+  if(data.lat&&data.lng&&leafMap){
+    updMarker(uid,knownUsers[uid]);
+  }
+  updMapUI(); updRadarTxt();
+  // Tampilkan toast hanya untuk user baru
+  if(isNew){
+    showToast('🌍 '+esc(data.name||'User')+' masuk peta');
+  }
+  // Coba P2P connect untuk bisa chat (non-blocking)
+  if(myPeer&&!conns[uid]){
+    try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
+  }
 }
-function localDisc(){
-  function w(){if(!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); s[myId]={name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,ts:Date.now()}; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}}
-  function sc(){if(!myPeer||!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'),now=Date.now(); Object.keys(s).forEach(function(pid){var e=s[pid]; if(now-e.ts>90000){delete s[pid]; return;} if(pid===myId||conns[pid])return; try{handleConn(myPeer.connect(pid,{reliable:true,serialization:'json'}));}catch(ex){};});}catch(e){}}
-  w(); sc(); discInt=setInterval(function(){w(); sc();},8000);
+
+/* ── RADAR UI ── */
+function showRadar(active){
+  var ov=$('radarOv'), ring=$('radarRing'), mapOv=$('mapOv');
+  if(ov){ov.style.display='flex'; ov.title=active?'Gun.js aktif':'Mencoba menghubungkan...';}
+  if(mapOv)mapOv.style.top='52px';
+  updRadarTxt();
+  if(active){
+    // Radar ring pulse
+    if(scanInt)clearInterval(scanInt);
+    scanInt=setInterval(function(){
+      if(!ring)return;
+      ring.style.animation='none';
+      ring.offsetHeight; // reflow
+      ring.style.animation='radarRing 2.5s ease-out forwards';
+      updRadarTxt();
+    },2500);
+  }
 }
+function updRadarTxt(){
+  var txt=$('radarTxt'); if(!txt)return;
+  var online=Object.keys(conns).length;
+  var total=Object.keys(knownUsers).length;
+  if(total===0){
+    txt.textContent='📡 Scanning seluruh dunia...';
+  }else if(online>0){
+    txt.textContent='🔗 '+online+' chat · 🌍 '+total+' di peta';
+  }else{
+    txt.textContent='🌍 '+total+' user ditemukan';
+  }
+}
+
 window.addEventListener('beforeunload',function(){
-  if(typeof Gun!=='undefined'&&gunInst)try{gunInst.get(GUN_ROOM).get(myId).put(null);}catch(e){}
-  try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); if(myId)delete s[myId]; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}
+  // Hapus diri dari Gun (ts=0 = stale)
+  if(_gunSelf){
+    try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}
+  }
   if(discInt)clearInterval(discInt);
+  if(scanInt)clearInterval(scanInt);
+  if(_bchan)try{_bchan.close();}catch(e){}
   saveChatHistory();
 });
 /* ── CONNECTION ── */
@@ -989,16 +1118,23 @@ function handleConn(conn){
     conns[conn.peer]=conn; connStatus=true; updBadge(); updSbProf();
     jsend(conn.peer,{type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
     jsend(conn.peer,{type:'reqPresence'});
-    updInbox(); if(activePid===conn.peer)updChatHd();
+    updInbox(); updRadarTxt(); if(activePid===conn.peer)updChatHd();
   }
   if(conn.open)afterOpen(); else conn.on('open',afterOpen);
   conn.on('data',function(raw){var d=typeof raw==='string'?JSON.parse(raw):raw; handleMsg(conn.peer,d);});
-  conn.on('close',function(){delete conns[conn.peer]; if(userMarkers[conn.peer])updMarker(conn.peer,knownUsers[conn.peer]||{}); updInbox(); updSbProf(); if(activePid===conn.peer)updChatHd();});
+  conn.on('close',function(){delete conns[conn.peer]; if(userMarkers[conn.peer])updMarker(conn.peer,knownUsers[conn.peer]||{}); updInbox(); updSbProf(); updRadarTxt(); if(activePid===conn.peer)updChatHd();});
   conn.on('error',function(){delete conns[conn.peer];});
 }
 function jsend(pid,msg){var c=conns[pid]; if(c&&c.open)try{c.send(JSON.stringify(msg));}catch(e){}}
 function broadcast(msg){Object.keys(conns).forEach(function(pid){jsend(pid,msg);});}
-function broadcastPresence(){if(!myId)return; broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});}
+function broadcastPresence(){
+  if(!myId)return;
+  // P2P broadcast to currently connected peers
+  broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
+  // Gun.js republish so new users scanning see updated position
+  if(_gunReady)gunPubSelf();
+  updRadarTxt();
+}
 function handleMsg(from,d){
   if(!d||!d.type)return;
   if(d.type==='presence'){
