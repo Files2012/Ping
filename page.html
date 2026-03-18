@@ -6,7 +6,7 @@
 <title>Ping.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css"/>
 <style>
 :root{--a:#FF7A1A;--alt:#FF9A4A;--adim:rgba(255,122,26,.18);--aglow:rgba(255,122,26,.4);--bg:#0A0A0A;--bg2:#141414;--bg3:#1E1E1E;--bd:rgba(255,255,255,.08);--tx:#fff;--txd:#888;--r:20px;--sw:280px;}
 [data-theme="light"]{--bg:#F0F0F0;--bg2:#E8E8E8;--bg3:#D8D8D8;--bd:rgba(0,0,0,.1);--tx:#111;--txd:#666;}
@@ -183,30 +183,16 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .status-dot.offline .dot-inner{background:#ff4757;box-shadow:0 0 8px #ff4757;animation:none;}
 .id-badge{display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:50px;padding:5px 12px;font-size:10px;color:var(--txd);cursor:pointer;transition:all .2s;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace;}
 .id-badge:hover{background:var(--adim);border-color:var(--a);color:var(--a);}
-/* Radar / scan overlay on map */
-.radar-ov{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);border:1px solid var(--aglow);border-radius:12px;padding:7px 13px;font-size:11px;color:var(--a);z-index:501;display:flex;align-items:center;gap:7px;transition:all .3s;}
-.radar-dot{width:8px;height:8px;border-radius:50%;background:var(--a);flex-shrink:0;animation:radarBlink .9s ease-in-out infinite;}
-@keyframes radarBlink{0%,100%{opacity:1;box-shadow:0 0 6px var(--a)}50%{opacity:.35;box-shadow:none}}
-.radar-ring{position:absolute;top:10px;left:10px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--a);animation:radarRing 2.5s ease-out infinite;opacity:0;pointer-events:none;z-index:500;}
-@keyframes radarRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(22);opacity:0}}
 .conn-badge{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:50px;padding:4px 11px;font-size:10px;color:var(--txd);}
 .conn-spin{width:7px;height:7px;border:1.5px solid var(--bd);border-top-color:var(--a);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
 /* Main */
 .main{flex:1;display:flex;flex-direction:column;padding:0 10px 10px;overflow:hidden;min-height:0;}
 .map-sec{flex:0 0 42%;min-height:80px;position:relative;border-radius:var(--r);overflow:hidden;box-shadow:0 0 36px var(--aglow);}
 #map{width:100%;height:100%;}
-/* Locate-me button */
-.leaflet-control-locate a{
-  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
-  font-size:16px;cursor:pointer;text-decoration:none;color:#333;
-  background:#fff;border-radius:4px;
-  transition:background .2s,color .2s;
-}
-.leaflet-control-locate a:hover{background:var(--a);color:#fff;}
-.leaflet-control-locate.locating a{background:var(--adim);color:var(--a);animation:pulse 1s infinite;}
-/* hide map-ov and map-ul (removed from HTML, but keep CSS harmless) */
-.map-ov{display:none!important;}
-.map-ul{display:none!important;}
+.map-ov{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);border:1px solid var(--aglow);border-radius:10px;padding:6px 12px;font-size:11px;color:var(--a);z-index:500;}
+.map-ul{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:5px;max-height:75%;overflow-y:auto;}
+.mu-chip{background:rgba(0,0,0,.75);backdrop-filter:blur(10px);border:1px solid var(--aglow);border-radius:50px;padding:5px 11px;font-size:11px;color:#fff;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.mu-chip:hover{background:var(--a);color:#000;border-color:transparent;}
 .resize-handle{flex:0 0 10px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;transition:background .15s;}
 .resize-handle:hover{background:rgba(255,122,26,.07);}
 .resize-handle span{width:30px;height:4px;border-radius:4px;background:var(--bd);transition:background .15s,width .15s;}
@@ -288,11 +274,23 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 [data-theme="dark"] .ib-btn,[data-theme="amoled"] .ib-btn,[data-theme="midnight"] .ib-btn{border-color:var(--bd);color:var(--txd);}
 [data-theme="dark"] .ib-btn:hover,[data-theme="amoled"] .ib-btn:hover,[data-theme="midnight"] .ib-btn:hover{border-color:var(--a);color:var(--a);}
 /* Map popup */
-.leaflet-popup-content-wrapper{background:var(--bg2)!important;border:1px solid var(--bd)!important;border-radius:14px!important;box-shadow:0 8px 28px rgba(0,0,0,.6)!important;padding:0!important;overflow:hidden;}
-.leaflet-popup-content{margin:0!important;}
-.leaflet-popup-tip-container{display:none;}
-.leaflet-popup-close-button{color:var(--txd)!important;font-size:16px!important;top:7px!important;right:9px!important;padding:0!important;}
-.user-popup{padding:13px 15px 11px;min-width:180px;font-family:'DM Sans',sans-serif;}
+/* OpenLayers controls */
+.ol-zoom{position:absolute;bottom:12px;right:10px;top:auto;left:auto;display:flex;flex-direction:column;gap:2px;}
+.ol-zoom button{width:30px;height:30px;background:rgba(15,15,15,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:6px!important;font-size:18px!important;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;outline:none;font-family:'DM Sans',sans-serif;}
+.ol-zoom button:hover{background:var(--a)!important;border-color:var(--a)!important;}
+.ol-rotate{display:none!important;}
+.ol-attribution{display:none!important;}
+/* Locate-me button (above zoom) */
+.ol-locate{position:absolute;bottom:74px;right:10px;}
+.ol-locate button{width:30px;height:30px;background:rgba(15,15,15,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:6px!important;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;outline:none;}
+.ol-locate button:hover{background:var(--a)!important;border-color:var(--a)!important;}
+.ol-locate.locating button{background:var(--adim)!important;border-color:var(--aglow)!important;animation:pulse 1s infinite;}
+/* OL popup */
+.ol-popup{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.65);overflow:hidden;min-width:195px;animation:fadeIn .15s;position:relative;}
+.ol-popup-x{position:absolute;top:7px;right:9px;background:none;border:none;color:var(--txd);font-size:15px;cursor:pointer;z-index:10;padding:2px;line-height:1;}
+.ol-popup-x:hover{color:var(--tx);}
+/* User popup content */
+.user-popup{padding:13px 15px 11px;font-family:'DM Sans',sans-serif;}
 .up-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
 .up-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;position:relative;overflow:hidden;background:var(--adim);}
 .up-av img{width:100%;height:100%;object-fit:cover;}
@@ -306,6 +304,11 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 .up-chat-btn:hover{background:var(--alt);transform:translateY(-1px);}
 .up-conn-btn{flex:1;background:var(--bg3);color:var(--txd);border:1.5px solid var(--bd);border-radius:9px;padding:8px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;}
 .up-conn-btn:hover{border-color:var(--a);color:var(--a);}
+/* Marker */
+.cm{width:36px;height:36px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.5);cursor:pointer;position:relative;overflow:hidden;transition:transform .2s;background:#888;}
+.cm:hover{transform:scale(1.18) !important;}
+.cm img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.cm .on-dot{position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#3ddc84;border:2px solid #fff;box-shadow:0 0 4px #3ddc84;}
 /* Modals */
 .modal-ov{position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(7px);padding:16px;animation:fadeIn .2s;}
 .modal-card{background:var(--bg2);border:1px solid var(--bd);border-radius:22px;width:100%;max-width:380px;padding:22px;animation:cardIn .4s cubic-bezier(.34,1.3,.64,1);position:relative;max-height:90dvh;overflow-y:auto;}
@@ -417,9 +420,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 /* Toast */
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;font-size:12px;color:var(--tx);z-index:9999;box-shadow:0 7px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.3,.64,1);backdrop-filter:blur(10px);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
-.cm{width:32px;height:32px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer;position:relative;transition:transform .2s;overflow:hidden;}
-.cm:hover{transform:scale(1.15);}
-.cm img{width:100%;height:100%;object-fit:cover;}
+
 @media(min-width:600px){.main{flex-direction:row;}.map-sec{flex:0 0 42%;}.chat-sec{flex:1;}.resize-handle{flex:0 0 10px;cursor:ew-resize;}}
 </style>
 </head>
@@ -539,7 +540,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
             <div class="ab-ver">v3.1 · 2025 · Gun.js worldwide discovery</div>
             <div class="ab-row"><span>Engine</span><span class="ab-val">PeerJS WebRTC</span></div>
             <div class="ab-row"><span>Discovery</span><span class="ab-val">Gun.js (Global)</span></div>
-            <div class="ab-row"><span>Map</span><span class="ab-val">Leaflet + OSM</span></div>
+            <div class="ab-row"><span>Map</span><span class="ab-val">OpenLayers + CartoDB</span></div>
             <div class="ab-row"><span>Server Chat</span><span class="ab-val">None ✓</span></div>
           </div>
         </div>
@@ -554,14 +555,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
     </div>
   </div>
   <div class="main" id="mainArea">
-    <div class="map-sec" id="mapSec">
-      <div id="map"></div>
-      <div class="radar-ring" id="radarRing"></div>
-      <div class="radar-ov" id="radarOv" style="display:none">
-        <div class="radar-dot"></div>
-        <span id="radarTxt">Scanning...</span>
-      </div>
-    </div>
+    <div class="map-sec" id="mapSec"><div id="map"></div><div class="map-ov">📍 <span id="mapCnt">0</span> <span id="mapNrby">ditemukan</span></div><div class="map-ul" id="mapUL"></div></div>
     <div class="resize-handle" id="resizeH"><span></span></div>
     <div class="chat-sec" id="chatSec">
       <div id="chatContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
@@ -614,7 +608,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
     s.onerror=function(){load(urls,i+1,done);};
     document.head.appendChild(s);
   }
-  load(['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],0,null);
+  load(['https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js'],0,null);
   load(['https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js'],0,null);
   var g=document.createElement('script');g.src='https://cdn.jsdelivr.net/npm/gun/gun.js';document.head.appendChild(g);
 })();
@@ -626,15 +620,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 var AVTS=['😎','🐼','🦊','🐸','🤖','👾','🌙','⚡','🔥','💎','🎮','🎵','🚀','🌈','🎯','🦄','🐧','🎸','👻','😀'];
 var CLRS=['#FF7A1A','#FF4757','#2ED573','#1E90FF','#FFA502','#A855F7','#EC4899','#14B8A6','#F59E0B','#8B5CF6'];
 var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','🏆','💡','🌍','🛡️','⚡','🎉'];
-var CHUNK=12000;
-var GUN_ROOM='ping_global_v31'; // shared public room
-var GUN_RELAYS=[
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://gunjs.herokuapp.com/gun',
-  'https://gun-us.herokuapp.com/gun',
-  'https://peer.wallie.io/gun',
-  'https://plankton.school/gun'
-];
+var CHUNK=12000, GUN_ROOM='ping_v31';
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -650,8 +636,7 @@ var activePid=null, activeChatType='dm';
 var myLat=0, myLng=0, leafMap=null, myMarker=null, userMarkers={};
 var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
-var gunInst=null, DISC='ping_disc_v31', discInt=null, scanInt=null;
-var _scanCount=0, _gunReady=false, _bchan=null;
+var gunInst=null, DISC='ping_disc_v31', discInt=null;
 var _admGid=null, _admIcon=null;
 /* ── STORAGE ── */
 function ls(k,d){try{var v=localStorage.getItem('pg_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
@@ -696,7 +681,7 @@ function setTheme(t,init){
   var nm={dark:'Dark',light:'Light',amoled:'AMOLED',midnight:'Midnight'};
   if($('curThm'))$('curThm').textContent=nm[t]||t;
   document.querySelectorAll('.tsw').forEach(function(el){el.classList.toggle('sel',el.dataset.t===t);});
-  if(leafMap&&!init)setTimeout(function(){leafMap.invalidateSize();},100);
+  if(leafMap&&!init)setTimeout(function(){leafMap.updateSize();},100);
   if(!init)showToast('🎨 '+(nm[t]||t));
 }
 /* ── STATUS DOT ── */
@@ -863,10 +848,7 @@ function saveProfile(){
   if(ae){myProfile.avatar=ae.textContent; myProfile.color=CLRS[AVTS.indexOf(myProfile.avatar)%CLRS.length]||CLRS[0];}
   lsw('currentUser',myProfile);
   var accs=ls('accounts',{}); if(accs[_currUser]){accs[_currUser].profile=myProfile; lsw('accounts',accs);}
-  updSbProf(); broadcastPresence();
-  // Republish full profile to Gun so everyone on map sees updated info
-  if(_gunReady)gunPubSelf();
-  showToast(T('tSav'));
+  updSbProf(); broadcastPresence(); showToast(T('tSav'));
 }
 /* ── EASTER EGG ── */
 function toggleEgg(){
@@ -892,100 +874,120 @@ function startApp(){
   knownUsers=ls(uk('knownUsers'),{});
   updInbox(); initMap(); initPeer();
 }
-/* ── MAP ── */
+/* ── MAP — OpenLayers ── */
+var olPopupOverlay=null,olPopupEl=null;
 function initMap(){
-  if(typeof L==='undefined'){setTimeout(initMap,400); return;}
+  if(typeof ol==='undefined'){setTimeout(initMap,400);return;}
   if(leafMap)return;
-  leafMap=L.map('map',{zoomControl:false,attributionControl:false}).setView([0,0],2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(leafMap);
-  L.control.zoom({position:'bottomright'}).addTo(leafMap);
-  /* ── Locate-me button (above zoom) ── */
-  var LocateCtrl=L.Control.extend({
-    options:{position:'bottomright'},
-    onAdd:function(){
-      var c=L.DomUtil.create('div','leaflet-control-locate leaflet-bar leaflet-control');
-      var a=L.DomUtil.create('a','',c);
-      a.title='Ke lokasi saya';
-      a.innerHTML='📍';
-      a.href='#';
-      L.DomEvent.on(a,'click',function(e){
-        L.DomEvent.stopPropagation(e);L.DomEvent.preventDefault(e);
-        goToMyLocation(c);
-      });
-      return c;
-    }
+  leafMap=new ol.Map({
+    target:'map',
+    layers:[new ol.layer.Tile({source:new ol.source.XYZ({url:'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',attributions:'',maxZoom:19})})],
+    view:new ol.View({center:ol.proj.fromLonLat([0,0]),zoom:2,enableRotation:false}),
+    controls:[]
   });
-  new LocateCtrl().addTo(leafMap);
-  if(!navigator.geolocation){showToast(T('tLocN')); restoreMap(); return;}
+  leafMap.addControl(new ol.control.Zoom({zoomInLabel:'+',zoomOutLabel:'-',className:'ol-zoom'}));
+  var locEl=document.createElement('div');
+  locEl.className='ol-locate ol-unselectable ol-control';
+  var locBtn=document.createElement('button');
+  locBtn.innerHTML='&#128205;';locBtn.title='Ke lokasi saya';
+  locBtn.onclick=function(){goToMyLocation(locEl);};
+  locEl.appendChild(locBtn);
+  leafMap.addControl(new ol.control.Control({element:locEl}));
+  olPopupEl=document.createElement('div');olPopupEl.className='ol-popup';
+  olPopupOverlay=new ol.Overlay({element:olPopupEl,positioning:'bottom-center',stopEvent:true,offset:[0,-42],autoPan:{animation:{duration:250}}});
+  leafMap.addOverlay(olPopupOverlay);
+  leafMap.on('singleclick',function(){closeOlPopup();});
+  if(!navigator.geolocation){showToast(T('tLocN'));restoreMap();return;}
   navigator.geolocation.getCurrentPosition(function(pos){
-    myLat=pos.coords.latitude; myLng=pos.coords.longitude;
-    leafMap.setView([myLat,myLng],13);
-    placeMyMarker(); broadcastPresence(); restoreMap();
-  },function(){showToast(T('tLocD')); restoreMap();},{enableHighAccuracy:true});
+    myLat=pos.coords.latitude;myLng=pos.coords.longitude;
+    leafMap.getView().animate({center:ol.proj.fromLonLat([myLng,myLat]),zoom:13,duration:800});
+    placeMyMarker();broadcastPresence();restoreMap();
+  },function(){showToast(T('tLocD'));restoreMap();},{enableHighAccuracy:true});
   navigator.geolocation.watchPosition(function(pos){
-    myLat=pos.coords.latitude; myLng=pos.coords.longitude;
-    if(myMarker)myMarker.setLatLng([myLat,myLng]);
+    myLat=pos.coords.latitude;myLng=pos.coords.longitude;
+    if(userMarkers['__me__'])userMarkers['__me__'].setPosition(ol.proj.fromLonLat([myLng,myLat]));
     broadcastPresence();
   },null,{enableHighAccuracy:true});
 }
+function mkMarkerEl(color,av,online,sz){
+  sz=sz||36;
+  var el=document.createElement('div');el.className='cm';
+  el.style.cssText='background:'+color+';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.42)+'px;';
+  if(online){var dot=document.createElement('span');dot.className='on-dot';el.appendChild(dot);}
+  if(av&&(av.startsWith('data:')||av.startsWith('http'))){
+    var img=document.createElement('img');img.src=av;img.alt='';el.appendChild(img);
+  }else{el.appendChild(document.createTextNode(av||'\uD83D\uDC64'));}
+  return el;
+}
 function placeMyMarker(){
   if(!leafMap||!myLat)return;
-  var html;
-  if(myProfile.photo){html='<div class="cm" style="background:'+myProfile.color+'"><img src="'+esc(myProfile.photo)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>';}
-  else{html='<div class="cm" style="background:'+myProfile.color+'">'+myProfile.avatar+'</div>';}
-  var ic=L.divIcon({html:html,className:'',iconSize:[32,32],iconAnchor:[16,16]});
-  if(myMarker)myMarker.remove();
-  myMarker=L.marker([myLat,myLng],{icon:ic}).addTo(leafMap);
-  myMarker.bindPopup('<div class="user-popup"><div class="up-head"><div class="up-av" style="background:'+myProfile.color+'22">'+(myProfile.photo?'<img src="'+esc(myProfile.photo)+'" style="width:100%;height:100%;object-fit:cover">':myProfile.avatar)+'<div class="up-av-dot on"></div></div><div><div class="up-name">'+esc(myProfile.name)+'</div><div class="up-stat">'+T('you')+'</div></div></div></div>');
+  var el=mkMarkerEl(myProfile.color,myProfile.photo||myProfile.avatar,true,40);
+  el.title=myProfile.name+' (Kamu)';
+  el.onclick=function(e){e.stopPropagation();showMyPopup();};
+  if(userMarkers['__me__']){var oldEl=userMarkers['__me__'].getElement();if(oldEl&&oldEl.parentNode)oldEl.parentNode.replaceChild(el,oldEl);userMarkers['__me__'].setPosition(ol.proj.fromLonLat([myLng,myLat]));}
+  else{var ov=new ol.Overlay({element:el,positioning:'center-center',stopEvent:true});ov.setPosition(ol.proj.fromLonLat([myLng,myLat]));leafMap.addOverlay(ov);userMarkers['__me__']=ov;}
 }
-function restoreMap(){Object.keys(knownUsers).forEach(function(uid){var u=knownUsers[uid]; if(u&&u.lat)updMarker(uid,u);});}
+function showMyPopup(){
+  var av=myProfile.photo?'<img src="'+esc(myProfile.photo)+'">':myProfile.avatar;
+  olPopupEl.innerHTML='<button class="ol-popup-x" onclick="closeOlPopup()">×</button>'+
+    '<div class="user-popup"><div class="up-head">'+
+    '<div class="up-av" style="background:'+myProfile.color+'22">'+av+'<div class="up-av-dot on"></div></div>'+
+    '<div><div class="up-name">'+esc(myProfile.name)+'</div><div class="up-stat">'+T('you')+'</div></div>'+
+    '</div></div>';
+  olPopupOverlay.setPosition(ol.proj.fromLonLat([myLng,myLat]));
+}
+function closeOlPopup(){if(olPopupOverlay)olPopupOverlay.setPosition(undefined);}
 function makePopup(uid){
-  var u=knownUsers[uid]||{}, on=!!conns[uid];
-  var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:100%;height:100%;object-fit:cover">':(u.avatar||'👤');
+  var u=knownUsers[uid]||{},on=!!conns[uid];
+  var av=u.photo?'<img src="'+esc(u.photo)+'">':'<span>'+(u.avatar||'👤')+'</span>';
   var hasCh=!!(chatMsgs[uid]&&chatMsgs[uid].length>0);
-  var btn=hasCh?'<button class="up-chat-btn" onclick="window._uc(\''+ea(uid)+'\')">💬 Chat</button>':'<button class="up-conn-btn" onclick="window._uconn(\''+ea(uid)+'\')">🔗 '+T('conn').replace(' →','')+'</button>';
-  return '<div class="user-popup"><div class="up-head"><div class="up-av" style="background:'+(u.color||'#888')+'22">'+avHtml+'<div class="up-av-dot'+(on?' on':'')+'"></div></div><div><div class="up-name">'+esc(u.name||'User')+'</div><div class="up-stat">'+(on?'🟢 '+T('on'):'⚫ '+T('off'))+'</div></div></div><div class="up-id">'+esc(uid)+'</div><div class="up-actions">'+btn+'</div></div>';
+  var btn=hasCh
+    ?'<button class="up-chat-btn" onclick="window._uc(this)" data-uid="'+esc(uid)+'">&#128172; Chat</button>'
+    :'<button class="up-conn-btn" onclick="window._uconn(this)" data-uid="'+esc(uid)+'">&#128279; Connect</button>';
+  return '<button class="ol-popup-x" onclick="closeOlPopup()">×</button>'+
+    '<div class="user-popup"><div class="up-head">'+
+    '<div class="up-av" style="background:'+(u.color||'#888')+'22">'+av+
+    '<div class="up-av-dot'+(on?' on':'')+'"></div></div>'+
+    '<div><div class="up-name">'+esc(u.name||'User')+'</div>'+
+    '<div class="up-stat">'+(on?'🟢 '+T('on'):'⚫ '+T('off'))+'</div></div>'+
+    '</div><div class="up-id">'+esc(uid)+'</div>'+
+    '<div class="up-actions">'+btn+'</div></div>';
 }
-window._uc=function(uid){if(leafMap)leafMap.closePopup(); openChatWith(uid);};
-window._uconn=function(uid){if(leafMap)leafMap.closePopup(); $('connIn').value=uid; showConnModal();};
+window._uc=function(el){closeOlPopup();openChatWith(el.dataset.uid);};
+window._uconn=function(el){closeOlPopup();$('connIn').value=el.dataset.uid;showConnModal();};
 function updMarker(uid,data){
   if(!leafMap)return;
-  knownUsers[uid]=Object.assign(knownUsers[uid]||{},data); lsw(uk('knownUsers'),knownUsers);
-  var on=!!conns[uid], u=knownUsers[uid];
-  var avHtml=u.photo?'<img src="'+esc(u.photo)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(u.avatar||'👤');
-  var html='<div class="cm" style="background:'+(u.color||'#888')+'">'+avHtml+(on?'<span style="position:absolute;bottom:-2px;right:-2px;width:9px;height:9px;background:#3ddc84;border-radius:50%;border:2px solid #fff"></span>':'')+'</div>';
-  var ic=L.divIcon({html:html,className:'',iconSize:[32,32],iconAnchor:[16,16]});
-  if(userMarkers[uid]){userMarkers[uid].setLatLng([data.lat,data.lng]).setIcon(ic);}
-  else{userMarkers[uid]=L.marker([data.lat,data.lng],{icon:ic}).addTo(leafMap);}
-  userMarkers[uid].bindPopup(makePopup(uid),{maxWidth:220});
-  updMapUI();
+  knownUsers[uid]=Object.assign(knownUsers[uid]||{},data);lsw(uk('knownUsers'),knownUsers);
+  if(!data.lat||!data.lng)return;
+  var u=knownUsers[uid],on=!!conns[uid],lat=data.lat,lng=data.lng;
+  var el=mkMarkerEl(u.color||'#888',u.photo||(u.avatar||'\uD83D\uDC64'),on,36);
+  el.title=u.name||'User';
+  el.onclick=(function(la,ln,id){return function(e){e.stopPropagation();olPopupEl.innerHTML=makePopup(id);olPopupOverlay.setPosition(ol.proj.fromLonLat([ln,la]));};})(lat,lng,uid);
+  if(userMarkers[uid]){var oldEl2=userMarkers[uid].getElement();if(oldEl2&&oldEl2.parentNode)oldEl2.parentNode.replaceChild(el,oldEl2);userMarkers[uid].setPosition(ol.proj.fromLonLat([lng,lat]));}
+  else{var ov=new ol.Overlay({element:el,positioning:'center-center',stopEvent:true});ov.setPosition(ol.proj.fromLonLat([lng,lat]));leafMap.addOverlay(ov);userMarkers[uid]=ov;}
+  updRadarTxt();
 }
+function restoreMap(){Object.keys(knownUsers).forEach(function(uid){var u=knownUsers[uid];if(u&&u.lat)updMarker(uid,u);});}
 function goToMyLocation(btn){
   if(!leafMap)return;
   if(myLat||myLng){
-    leafMap.flyTo([myLat,myLng],16,{animate:true,duration:1.2});
-    if(myMarker)setTimeout(function(){myMarker.openPopup();},1400);
-    if(btn)btn.classList.add('locating');
-    setTimeout(function(){if(btn)btn.classList.remove('locating');},2000);
+    leafMap.getView().animate({center:ol.proj.fromLonLat([myLng,myLat]),zoom:16,duration:1200});
+    setTimeout(function(){showMyPopup();},1400);
+    if(btn)btn.classList.add('locating');setTimeout(function(){if(btn)btn.classList.remove('locating');},2000);
   }else{
     showToast(T('tLocN'));
-    /* Try to get location fresh */
     if(navigator.geolocation){
       if(btn)btn.classList.add('locating');
       navigator.geolocation.getCurrentPosition(function(pos){
-        myLat=pos.coords.latitude; myLng=pos.coords.longitude;
+        myLat=pos.coords.latitude;myLng=pos.coords.longitude;
         if(btn)btn.classList.remove('locating');
-        leafMap.flyTo([myLat,myLng],16,{animate:true,duration:1.2});
-        placeMyMarker(); broadcastPresence();
+        leafMap.getView().animate({center:ol.proj.fromLonLat([myLng,myLat]),zoom:16,duration:1200});
+        placeMyMarker();broadcastPresence();
       },function(){if(btn)btn.classList.remove('locating');},{enableHighAccuracy:true,timeout:8000});
     }
   }
 }
-function updMapUI(){
-  /* Update radar text with count */
-  var total=Object.keys(knownUsers).length;
-  updRadarTxt();
-}
+function updMapUI(){updRadarTxt();}
 /* ── PEER ── */
 function initPeer(){
   if(typeof Peer==='undefined'){setTimeout(initPeer,400); return;}
@@ -1011,141 +1013,41 @@ function initPeer(){
   }
   tryCreate(ownId);
 }
-/* ════════════════════════════════════════
-   GUN.JS DISCOVERY — Semua user masuk peta
-   ════════════════════════════════════════
-   Alur:
-   1. Saat online → publish diri ke Gun room (id, name, avatar, lat, lng, ts)
-   2. Live listener .on() → tiap ada user baru / update langsung muncul di peta
-   3. P2P connect (PeerJS) hanya dipanggil agar bisa chat
-   4. Setiap 5 detik republish supaya ts fresh (stale = 3 menit)
-*/
-var _gunRoom=null, _gunSelf=null, _liveMap=null;
-var STALE_MS=180000; // 3 menit
-
+/* ── DISCOVERY ── */
 function startDiscovery(){
-  if(typeof Gun==='undefined'){
-    // Gun belum load — coba lagi 1 detik
-    setTimeout(startDiscovery,1000); return;
+  if(typeof Gun!=='undefined'){
+    try{
+      gunInst=Gun(['https://gun-manhattan.herokuapp.com/gun','https://gunjs.herokuapp.com/gun']);
+      var room=gunInst.get(GUN_ROOM);
+      pubSelf(room); scanPeers(room);
+      discInt=setInterval(function(){pubSelf(room); scanPeers(room);},8000);
+      return;
+    }catch(e){}
   }
-  try{
-    gunInst=Gun(GUN_RELAYS);
-    _gunRoom=gunInst.get(GUN_ROOM);
-    _gunSelf=_gunRoom.get(myId);
-    _gunReady=true;
-    // Publish diri sekarang
-    gunPubSelf();
-    // Live listener — masuk ke map segera saat ada user baru / update
-    _liveMap=_gunRoom.map();
-    _liveMap.on(function(data,uid){
-      onGunUser(data,uid);
-    });
-    // Republish setiap 5 detik agar ts fresh + refresh scan
-    discInt=setInterval(function(){
-      gunPubSelf();
-    },5000);
-    showRadar(true);
-    showToast('📡 Gun.js aktif — scanning seluruh dunia...');
-  }catch(e){
-    console.warn('Gun.js error:',e);
-    showRadar(false);
-  }
+  localDisc();
 }
-
-function gunPubSelf(){
-  if(!_gunSelf||!myId)return;
-  try{
-    _gunSelf.put({
-      id:myId,
-      name:myProfile.name,
-      avatar:myProfile.avatar,
-      color:myProfile.color,
-      photo:myProfile.photo||'',
-      lat:myLat||0,
-      lng:myLng||0,
-      ts:Date.now()
-    });
-  }catch(e){}
+function pubSelf(room){
+  if(!myId)return;
+  room.get(myId).put({name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',id:myId,ts:Date.now()});
 }
-
-function onGunUser(data,uid){
-  if(!data||!data.id)return;
-  if(data.id===myId)return;          // skip diri sendiri
-  var now=Date.now();
-  // Hapus dari peta jika stale > 3 menit
-  if(data.ts&&(now-data.ts>STALE_MS)){
-    if(userMarkers[uid]&&leafMap){
-      try{leafMap.removeLayer(userMarkers[uid]);}catch(e){}
-      delete userMarkers[uid];
-    }
-    delete knownUsers[uid];
-    lsw(uk('knownUsers'),knownUsers);
-    updMapUI(); updRadarTxt(); return;
-  }
-  // Simpan / update knownUsers
-  var isNew=!knownUsers[uid];
-  knownUsers[uid]=Object.assign(knownUsers[uid]||{},{
-    name:data.name||'User',
-    avatar:data.avatar||'👤',
-    color:data.color||CLRS[0],
-    photo:data.photo||'',
-    lat:data.lat||0,
-    lng:data.lng||0,
-    _ts:data.ts
+function scanPeers(room){
+  if(!myPeer||!myId)return;
+  room.map().once(function(data,uid){
+    if(!data||!data.id||data.id===myId)return;
+    if(Date.now()-data.ts>90000)return;
+    if(!knownUsers[uid])knownUsers[uid]={name:data.name||'User',avatar:data.avatar||'👤',color:data.color||CLRS[0],photo:data.photo||''};
+    if(!conns[uid])try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
   });
-  lsw(uk('knownUsers'),knownUsers);
-  // Pasang / update marker di peta — bahkan sebelum P2P connect
-  if(data.lat&&data.lng&&leafMap){
-    updMarker(uid,knownUsers[uid]);
-  }
-  updMapUI(); updRadarTxt();
-  // Tampilkan toast hanya untuk user baru
-  if(isNew){
-    showToast('🌍 '+esc(data.name||'User')+' masuk peta');
-  }
-  // Coba P2P connect untuk bisa chat (non-blocking)
-  if(myPeer&&!conns[uid]){
-    try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
-  }
 }
-
-/* ── RADAR UI ── */
-function showRadar(active){
-  var ov=$('radarOv'), ring=$('radarRing');
-  if(ov){ov.style.display='flex'; ov.title=active?'Gun.js aktif':'Mencoba menghubungkan...';}
-  updRadarTxt();
-  if(active){
-    if(scanInt)clearInterval(scanInt);
-    scanInt=setInterval(function(){
-      if(!ring)return;
-      ring.style.animation='none';
-      ring.offsetHeight;
-      ring.style.animation='radarRing 2.5s ease-out forwards';
-      updRadarTxt();
-    },2500);
-  }
+function localDisc(){
+  function w(){if(!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); s[myId]={name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,ts:Date.now()}; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}}
+  function sc(){if(!myPeer||!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'),now=Date.now(); Object.keys(s).forEach(function(pid){var e=s[pid]; if(now-e.ts>90000){delete s[pid]; return;} if(pid===myId||conns[pid])return; try{handleConn(myPeer.connect(pid,{reliable:true,serialization:'json'}));}catch(ex){};});}catch(e){}}
+  w(); sc(); discInt=setInterval(function(){w(); sc();},8000);
 }
-function updRadarTxt(){
-  var txt=$('radarTxt'); if(!txt)return;
-  var online=Object.keys(conns).length;
-  var total=Object.keys(knownUsers).length;
-  if(total===0){
-    txt.textContent='📡 Scanning seluruh dunia...';
-  }else if(online>0){
-    txt.textContent='🔗 '+online+' chat · 🌍 '+total+' di peta';
-  }else{
-    txt.textContent='🌍 '+total+' user ditemukan';
-  }
-}
-
 window.addEventListener('beforeunload',function(){
-  // Hapus diri dari Gun (ts=0 = stale)
-  if(_gunSelf){
-    try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}
-  }
+  if(typeof Gun!=='undefined'&&gunInst)try{gunInst.get(GUN_ROOM).get(myId).put(null);}catch(e){}
+  try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); if(myId)delete s[myId]; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}
   if(discInt)clearInterval(discInt);
-  if(scanInt)clearInterval(scanInt);
-  if(_bchan)try{_bchan.close();}catch(e){}
   saveChatHistory();
 });
 /* ── CONNECTION ── */
@@ -1154,23 +1056,16 @@ function handleConn(conn){
     conns[conn.peer]=conn; connStatus=true; updBadge(); updSbProf();
     jsend(conn.peer,{type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
     jsend(conn.peer,{type:'reqPresence'});
-    updInbox(); updRadarTxt(); if(activePid===conn.peer)updChatHd();
+    updInbox(); if(activePid===conn.peer)updChatHd();
   }
   if(conn.open)afterOpen(); else conn.on('open',afterOpen);
   conn.on('data',function(raw){var d=typeof raw==='string'?JSON.parse(raw):raw; handleMsg(conn.peer,d);});
-  conn.on('close',function(){delete conns[conn.peer]; if(userMarkers[conn.peer])updMarker(conn.peer,knownUsers[conn.peer]||{}); updInbox(); updSbProf(); updRadarTxt(); if(activePid===conn.peer)updChatHd();});
+  conn.on('close',function(){delete conns[conn.peer]; if(userMarkers[conn.peer])updMarker(conn.peer,knownUsers[conn.peer]||{}); updInbox(); updSbProf(); if(activePid===conn.peer)updChatHd();});
   conn.on('error',function(){delete conns[conn.peer];});
 }
 function jsend(pid,msg){var c=conns[pid]; if(c&&c.open)try{c.send(JSON.stringify(msg));}catch(e){}}
 function broadcast(msg){Object.keys(conns).forEach(function(pid){jsend(pid,msg);});}
-function broadcastPresence(){
-  if(!myId)return;
-  // P2P broadcast to currently connected peers
-  broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
-  // Gun.js republish so new users scanning see updated position
-  if(_gunReady)gunPubSelf();
-  updRadarTxt();
-}
+function broadcastPresence(){if(!myId)return; broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});}
 function handleMsg(from,d){
   if(!d||!d.type)return;
   if(d.type==='presence'){
@@ -1224,7 +1119,7 @@ function doConnect(){
 /* ── CHAT ── */
 function openChatWith(uid){
   activePid=uid; activeChatType='dm'; closeSb(); renderChat();
-  if(leafMap&&knownUsers[uid]&&knownUsers[uid].lat)setTimeout(function(){leafMap.flyTo([knownUsers[uid].lat,knownUsers[uid].lng],14);},300);
+  if(leafMap&&knownUsers[uid]&&knownUsers[uid].lat)setTimeout(function(){leafMap.getView().animate({center:ol.proj.fromLonLat([knownUsers[uid].lng,knownUsers[uid].lat]),zoom:14,duration:800});},300);
 }
 function updChatHd(){
   var on=!!conns[activePid];
@@ -1758,13 +1653,13 @@ function initResizeHandle(){
     document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up);
     document.addEventListener('touchmove',tmv,{passive:false}); document.addEventListener('touchend',up);
   }
-  function move(pos){if(!drag)return; var ns=Math.max(80,Math.min(tot-80,sm+(pos-sp))); ms.style.flex='0 0 '+(ns/tot*100)+'%'; cs.style.flex='1 1 0%'; if(leafMap)leafMap.invalidateSize();}
+  function move(pos){if(!drag)return; var ns=Math.max(80,Math.min(tot-80,sm+(pos-sp))); ms.style.flex='0 0 '+(ns/tot*100)+'%'; cs.style.flex='1 1 0%'; if(leafMap)leafMap.updateSize();}
   function mv(e){e.preventDefault(); move(isH?e.clientX:e.clientY);}
   function tmv(e){e.preventDefault(); move(isH?e.touches[0].clientX:e.touches[0].clientY);}
-  function up(){drag=false; h.classList.remove('active'); document.body.style.cursor=''; document.body.style.userSelect=''; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('touchmove',tmv); document.removeEventListener('touchend',up); if(leafMap)setTimeout(function(){leafMap.invalidateSize();},100);}
+  function up(){drag=false; h.classList.remove('active'); document.body.style.cursor=''; document.body.style.userSelect=''; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('touchmove',tmv); document.removeEventListener('touchend',up); if(leafMap)setTimeout(function(){leafMap.updateSize();},100);}
   h.addEventListener('pointerdown',down);
   h.addEventListener('touchstart',function(e){e.preventDefault(); var t=e.touches[0]; down({clientX:t.clientX,clientY:t.clientY,preventDefault:function(){},touches:e.touches});},{passive:false});
-  h.addEventListener('dblclick',function(){ms.style.transition='flex .45s'; cs.style.transition='flex .45s'; ms.style.flex='0 0 45%'; cs.style.flex='1 1 0%'; setTimeout(function(){ms.style.transition=''; cs.style.transition=''; if(leafMap)leafMap.invalidateSize();},500);});
+  h.addEventListener('dblclick',function(){ms.style.transition='flex .45s'; cs.style.transition='flex .45s'; ms.style.flex='0 0 45%'; cs.style.flex='1 1 0%'; setTimeout(function(){ms.style.transition=''; cs.style.transition=''; if(leafMap)leafMap.updateSize();},500);});
 }
 </script>
 </body>
