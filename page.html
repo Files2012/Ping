@@ -665,8 +665,8 @@ var AVTS=['😎','🐼','🦊','🐸','🤖','👾','🌙','⚡','🔥','💎','
 var CLRS=['#FF7A1A','#FF4757','#2ED573','#1E90FF','#FFA502','#A855F7','#EC4899','#14B8A6','#F59E0B','#8B5CF6'];
 var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','🏆','💡','🌍','🛡️','⚡','🎉'];
 var CHUNK=12000;
-var GUN_ROOM='ping_global_v32';
-var GUN_RELAYS=['https://gun-manhattan.herokuapp.com/gun','https://gunjs.herokuapp.com/gun','https://gun-us.herokuapp.com/gun'];
+var GUN_ROOM='ping_global_v33';
+var GUN_RELAYS=['https://peer.wallie.io/gun','https://gun-relay.fastlane.nu/gun','https://gundb-relay-milsolutions.vercel.app/gun','https://gun-us.cyclic.app/gun'];
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -1073,7 +1073,7 @@ function initPeer(){
   if(myPeer&&!myPeer.destroyed&&myPeer.id)return;
   var ownId=ls(uk('peerId'),'')||genId();
   function tryCreate(id){
-    myPeer=new Peer(id,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+    myPeer=new Peer(id,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]}});
     myPeer.on('open',function(id){
       myId=id; lsw(uk('peerId'),id);
       connStatus=true; updBadge(); updDot(true);
@@ -1097,13 +1097,15 @@ function initPeer(){
    DISCOVERY — Gun.js live listener
    Semua user yang buka app muncul di peta
    ════════════════════════════════════════ */
+var _gunRetry=0;
 function startDiscovery(){
   if(typeof Gun==='undefined'){
-    // Gun belum load, coba lagi
+    _gunRetry++;
+    if(_gunRetry>15){console.warn('Gun.js gagal load, pakai localDisc'); localDisc(); return;}
     setTimeout(startDiscovery,800); return;
   }
   try{
-    gunInst=Gun(GUN_RELAYS);
+    gunInst=Gun({peers:GUN_RELAYS,localStorage:false,radisk:false});
     _gunRoom=gunInst.get(GUN_ROOM);
     _gunSelf=_gunRoom.get(myId);
     _gunReady=true;
