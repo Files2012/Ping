@@ -662,7 +662,9 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
 var AVTS=['😎','🐼','🦊','🐸','🤖','👾','🌙','⚡','🔥','💎','🎮','🎵','🚀','🌈','🎯','🦄','🐧','🎸','👻','😀'];
 var CLRS=['#FF7A1A','#FF4757','#2ED573','#1E90FF','#FFA502','#A855F7','#EC4899','#14B8A6','#F59E0B','#8B5CF6'];
 var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','🏆','💡','🌍','🛡️','⚡','🎉'];
-var CHUNK=12000, GUN_ROOM='ping_v31';
+var CHUNK=12000;
+var GUN_ROOM='ping_global_v32';
+var GUN_RELAYS=['https://gun-manhattan.herokuapp.com/gun','https://gunjs.herokuapp.com/gun','https://gun-us.herokuapp.com/gun'];
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -678,7 +680,8 @@ var activePid=null, activeChatType='dm';
 var myLat=0, myLng=0, leafMap=null, myMarker=null, userMarkers={};
 var replyTo=null, eggAudio=null, eggPlaying=false;
 var connStatus=false, _online=true, _currUser='';
-var gunInst=null, DISC='ping_disc_v31', discInt=null;
+var gunInst=null, _gunSelf=null, _gunRoom=null, _gunReady=false;
+var DISC='ping_disc_v31', discInt=null, scanInt=null;
 var _admGid=null, _admIcon=null;
 /* Privacy settings */
 var privacy={map:true,chat:true};
@@ -964,11 +967,14 @@ function initMap(){
     myLat=pos.coords.latitude;myLng=pos.coords.longitude;
     leafMap.getView().animate({center:ol.proj.fromLonLat([myLng,myLat]),zoom:13,duration:800});
     placeMyMarker();broadcastPresence();restoreMap();
+    // Republish ke Gun dengan koordinat yang baru dapat
+    if(_gunReady)gunPubSelf();
   },function(){showToast(T('tLocD'));restoreMap();},{enableHighAccuracy:true});
   navigator.geolocation.watchPosition(function(pos){
     myLat=pos.coords.latitude;myLng=pos.coords.longitude;
     if(userMarkers['__me__'])userMarkers['__me__'].setPosition(ol.proj.fromLonLat([myLng,myLat]));
     broadcastPresence();
+    if(_gunReady)gunPubSelf();
   },null,{enableHighAccuracy:true});
 }
 function mkMarkerEl(color,av,online,sz){
@@ -1076,40 +1082,109 @@ function initPeer(){
   tryCreate(ownId);
 }
 /* ── DISCOVERY ── */
+/* ════════════════════════════════════════
+   DISCOVERY — Gun.js live listener
+   Semua user yang buka app muncul di peta
+   ════════════════════════════════════════ */
 function startDiscovery(){
-  if(typeof Gun!=='undefined'){
-    try{
-      gunInst=Gun(['https://gun-manhattan.herokuapp.com/gun','https://gunjs.herokuapp.com/gun']);
-      var room=gunInst.get(GUN_ROOM);
-      pubSelf(room); scanPeers(room);
-      discInt=setInterval(function(){pubSelf(room); scanPeers(room);},8000);
-      return;
-    }catch(e){}
+  if(typeof Gun==='undefined'){
+    // Gun belum load, coba lagi
+    setTimeout(startDiscovery,800); return;
   }
-  localDisc();
+  try{
+    gunInst=Gun(GUN_RELAYS);
+    _gunRoom=gunInst.get(GUN_ROOM);
+    _gunSelf=_gunRoom.get(myId);
+    _gunReady=true;
+    // Publish diri (dengan lat/lng)
+    gunPubSelf();
+    // LIVE listener — langsung muncul di peta saat ada user baru/update
+    _gunRoom.map().on(function(data,uid){
+      onGunPeer(data,uid);
+    });
+    // Republish tiap 5 detik agar ts fresh
+    discInt=setInterval(function(){gunPubSelf();},5000);
+    // Radar pulse
+    if(scanInt)clearInterval(scanInt);
+    var ring=$('radarRing'), ov=$('radarOv');
+    if(ov)ov.style.display='flex';
+    scanInt=setInterval(function(){
+      if(ring){ring.style.animation='none';ring.offsetHeight;ring.style.animation='radarRing 2.5s ease-out forwards';}
+      updRadarTxt();
+    },2500);
+    showToast('📡 Gun.js aktif — mencari user...');
+  }catch(e){
+    console.warn('Gun.js error:',e);
+    localDisc();
+  }
 }
-function pubSelf(room){
-  if(!myId)return;
-  room.get(myId).put({name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',id:myId,ts:Date.now()});
+function gunPubSelf(){
+  if(!_gunSelf||!myId||!_gunReady)return;
+  if(!privacy.map){
+    // Hapus diri dari peta orang lain
+    try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}
+    return;
+  }
+  try{
+    _gunSelf.put({
+      id:myId,
+      name:myProfile.name,
+      avatar:myProfile.avatar,
+      color:myProfile.color,
+      photo:myProfile.photo||'',
+      lat:myLat||0,
+      lng:myLng||0,
+      ts:Date.now()
+    });
+  }catch(e){}
 }
-function scanPeers(room){
-  if(!myPeer||!myId)return;
-  room.map().once(function(data,uid){
-    if(!data||!data.id||data.id===myId)return;
-    if(Date.now()-data.ts>90000)return;
-    if(!knownUsers[uid])knownUsers[uid]={name:data.name||'User',avatar:data.avatar||'👤',color:data.color||CLRS[0],photo:data.photo||''};
-    if(!conns[uid])try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
+function onGunPeer(data,uid){
+  if(!data||!data.id||data.id===myId)return;
+  var now=Date.now();
+  var STALE=180000; // 3 menit
+  if(!data.ts||(now-data.ts>STALE)){
+    // Stale — hapus dari peta
+    if(userMarkers[uid]&&leafMap){
+      try{leafMap.removeOverlay(userMarkers[uid]);}catch(e){}
+      delete userMarkers[uid];
+    }
+    delete knownUsers[uid];
+    lsw(uk('knownUsers'),knownUsers);
+    updRadarTxt();
+    return;
+  }
+  var isNew=!knownUsers[uid];
+  // Update knownUsers
+  knownUsers[uid]=Object.assign(knownUsers[uid]||{},{
+    name:data.name||'User',
+    avatar:data.avatar||'👤',
+    color:data.color||CLRS[0],
+    photo:data.photo||'',
+    lat:data.lat||0,
+    lng:data.lng||0
   });
+  lsw(uk('knownUsers'),knownUsers);
+  // Pasang/update marker di peta LANGSUNG tanpa perlu P2P dulu
+  if(data.lat&&data.lng&&leafMap){
+    updMarker(uid,knownUsers[uid]);
+  }
+  updRadarTxt();
+  if(isNew)showToast('🌍 '+esc(data.name||'User')+' muncul di peta');
+  // P2P connect untuk chat (optional, non-blocking)
+  if(myPeer&&!conns[uid]&&myPeer.id){
+    try{handleConn(myPeer.connect(uid,{reliable:true,serialization:'json'}));}catch(ex){}
+  }
 }
 function localDisc(){
-  function w(){if(!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); s[myId]={name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,ts:Date.now()}; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}}
-  function sc(){if(!myPeer||!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'),now=Date.now(); Object.keys(s).forEach(function(pid){var e=s[pid]; if(now-e.ts>90000){delete s[pid]; return;} if(pid===myId||conns[pid])return; try{handleConn(myPeer.connect(pid,{reliable:true,serialization:'json'}));}catch(ex){};});}catch(e){}}
-  w(); sc(); discInt=setInterval(function(){w(); sc();},8000);
+  function w(){if(!myId||!privacy.map)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); s[myId]={name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,lat:myLat,lng:myLng,ts:Date.now()}; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}}
+  function sc(){if(!myPeer||!myId)return; try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'),now=Date.now(); Object.keys(s).forEach(function(pid){var e=s[pid]; if(now-e.ts>120000){delete s[pid]; return;} if(pid===myId||conns[pid])return; if(e.lat&&e.lng&&!knownUsers[pid]){knownUsers[pid]={name:e.name||'User',avatar:e.avatar||'👤',color:e.color||CLRS[0],lat:e.lat,lng:e.lng}; updMarker(pid,knownUsers[pid]);} try{handleConn(myPeer.connect(pid,{reliable:true,serialization:'json'}));}catch(ex){};});}catch(e){}}
+  w();sc();if(!discInt)discInt=setInterval(function(){w();sc();},5000);
 }
 window.addEventListener('beforeunload',function(){
-  if(typeof Gun!=='undefined'&&gunInst)try{gunInst.get(GUN_ROOM).get(myId).put(null);}catch(e){}
-  try{var s=JSON.parse(localStorage.getItem(DISC)||'{}'); if(myId)delete s[myId]; localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}
+  if(_gunSelf&&myId){try{_gunSelf.put({id:myId,ts:0,lat:0,lng:0});}catch(e){}}
+  try{var s=JSON.parse(localStorage.getItem(DISC)||'{}');if(myId)delete s[myId];localStorage.setItem(DISC,JSON.stringify(s));}catch(e){}
   if(discInt)clearInterval(discInt);
+  if(scanInt)clearInterval(scanInt);
   saveChatHistory();
 });
 /* ── CONNECTION ── */
@@ -1127,7 +1202,13 @@ function handleConn(conn){
 }
 function jsend(pid,msg){var c=conns[pid]; if(c&&c.open)try{c.send(JSON.stringify(msg));}catch(e){}}
 function broadcast(msg){Object.keys(conns).forEach(function(pid){jsend(pid,msg);});}
-function broadcastPresence(){if(!myId)return; broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});}
+function broadcastPresence(){
+  if(!myId)return;
+  broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
+  // Juga update Gun agar semua user bisa lihat posisi terbaru
+  if(_gunReady)gunPubSelf();
+  updRadarTxt();
+}
 function handleMsg(from,d){
   if(!d||!d.type)return;
   if(d.type==='presence'){
