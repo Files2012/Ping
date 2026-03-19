@@ -675,6 +675,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-s
   load(['https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js'],0,null);
   var g=document.createElement('script');g.src='https://cdn.jsdelivr.net/npm/gun/gun.js';document.head.appendChild(g);
   var q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';document.head.appendChild(q);
+  var sb=document.createElement('script');sb.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';document.head.appendChild(sb);
   load(['https://unpkg.com/mqtt/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js'],0,null);
 })();
 </script>
@@ -688,6 +689,10 @@ var GICONS=['🕸️','👥','🎯','🚀','💬','🔥','🌟','🎮','🎵','�
 var CHUNK=12000;
 var GUN_ROOM='ping_global_v33';
 var GUN_RELAYS=['https://peer.wallie.io/gun','https://gun-relay.fastlane.nu/gun','https://gundb-relay-milsolutions.vercel.app/gun','https://gun.aitf.net/gun','https://pirateplay.online/gun','https://relay.peer.ooo/gun'];
+/* ── SUPABASE ── */
+var SUPA_URL='https://klekcbbeyvxltavjyofl.supabase.co';
+var SUPA_KEY='sb_publishable_OmaHmt7SBdcPDNdMR9vzyA_HgDVgLoE';
+var supaDb=null, _supaReady=false;
 /* ── I18N ── */
 var LANG='id';
 var I18N={
@@ -810,6 +815,8 @@ window.addEventListener('load',function(){
   var th=ls('theme','dark'); setTheme(th,true);
   var lang=ls('lang','id'); setLang(lang,true);
   buildAvPickers(); buildIconRow();
+  // Init Supabase seawal mungkin supaya siap saat login
+  setTimeout(initSupabase,300);
   var su=ls('currentUser',null), rem=ls('remember',true);
   if(su&&rem){
     myProfile=su; _currUser=ls('currentUsername','guest');
@@ -878,32 +885,82 @@ function buildIconRow(){
   });
 }
 function doLogin(){
-  var user=$('lgU').value.trim(), pass=$('lgP').value, err=$('lgErr');
+  var user=$('lgU').value.trim().toLowerCase(), pass=$('lgP').value, err=$('lgErr'), btn=$('btnLgn');
   if(!user||!pass){err.textContent='Isi semua field'; err.classList.add('show'); return;}
-  var accs=ls('accounts',{});
-  if(!accs[user]||accs[user].password!==pass){err.textContent='Username atau password salah'; err.classList.add('show'); return;}
   err.classList.remove('show');
-  myProfile=accs[user].profile; _currUser=user;
-  lsw('remember',$('remMe').checked); lsw('currentUser',myProfile); lsw('currentUsername',user);
-  hide('authScreen'); startApp();
+  btn.disabled=true; btn.textContent='Memeriksa...';
+  function doIt(){
+    if(!_supaReady){setTimeout(doIt,400); return;}
+    supaDb.from('accounts').select('*').eq('username',user).single()
+      .then(function(r){
+        btn.disabled=false; btn.textContent=T('lgBtn');
+        if(r.error||!r.data){err.textContent='Username tidak ditemukan'; err.classList.add('show'); return;}
+        if(r.data.password!==pass){err.textContent='Password salah'; err.classList.add('show'); return;}
+        var d=r.data;
+        myProfile={name:d.name,avatar:d.avatar,color:d.color,photo:d.photo||''};
+        _currUser=user;
+        lsw('remember',$('remMe').checked); lsw('currentUser',myProfile); lsw('currentUsername',user);
+        hide('authScreen'); startApp();
+      }).catch(function(e){
+        btn.disabled=false; btn.textContent=T('lgBtn');
+        // Fallback ke localStorage kalau offline
+        var accs=ls('accounts',{});
+        if(accs[user]&&accs[user].password===pass){
+          myProfile=accs[user].profile; _currUser=user;
+          lsw('remember',$('remMe').checked); lsw('currentUser',myProfile); lsw('currentUsername',user);
+          hide('authScreen'); startApp();
+        } else {
+          err.textContent='Gagal — cek koneksi internet'; err.classList.add('show');
+        }
+      });
+  }
+  doIt();
 }
 function doRegister(){
   var avEl=document.querySelector('#regAvs .av-btn.sel');
-  var name=$('rgN').value.trim(), user=$('rgU').value.trim(), pass=$('rgP').value, err=$('rgErr');
+  var name=$('rgN').value.trim(), user=$('rgU').value.trim().toLowerCase(), pass=$('rgP').value, err=$('rgErr'), btn=$('btnReg');
   if(!name||!user||!pass){err.textContent='Isi semua field'; err.classList.add('show'); return;}
   if(pass.length<4){err.textContent=T('minPwd'); err.classList.add('show'); return;}
-  var accs=ls('accounts',{});
-  if(accs[user]){err.textContent='Username sudah dipakai'; err.classList.add('show'); return;}
+  if(!/^[a-z0-9_]+$/.test(user)){err.textContent='Username hanya huruf/angka/underscore'; err.classList.add('show'); return;}
   err.classList.remove('show');
   var av=avEl?avEl.textContent:'😎';
   var col=CLRS[AVTS.indexOf(av)%CLRS.length]||CLRS[0];
-  myProfile={name:name,avatar:av,color:col,photo:''}; _currUser=user;
-  accs[user]={password:pass,profile:myProfile};
-  lsw('accounts',accs); lsw('currentUser',myProfile); lsw('currentUsername',user); lsw('remember',true);
-  hide('authScreen'); startApp();
+  btn.disabled=true; btn.textContent='Mendaftar...';
+  function doIt(){
+    if(!_supaReady){setTimeout(doIt,400); return;}
+    // Cek username sudah ada
+    supaDb.from('accounts').select('username').eq('username',user).single()
+      .then(function(r){
+        if(r.data){err.textContent='Username sudah dipakai'; err.classList.add('show'); btn.disabled=false; btn.textContent=T('rgBtn'); return;}
+        // Insert akun baru
+        return supaDb.from('accounts').insert({username:user,password:pass,name:name,avatar:av,color:col,photo:''});
+      })
+      .then(function(r){
+        if(!r)return;
+        if(r.error){err.textContent='Gagal daftar: '+r.error.message; err.classList.add('show'); btn.disabled=false; btn.textContent=T('rgBtn'); return;}
+        myProfile={name:name,avatar:av,color:col,photo:''}; _currUser=user;
+        // Simpan lokal juga
+        var accs=ls('accounts',{}); accs[user]={password:pass,profile:myProfile}; lsw('accounts',accs);
+        lsw('currentUser',myProfile); lsw('currentUsername',user); lsw('remember',true);
+        btn.disabled=false; btn.textContent=T('rgBtn');
+        hide('authScreen'); startApp();
+      })
+      .catch(function(e){
+        btn.disabled=false; btn.textContent=T('rgBtn');
+        // Fallback localStorage
+        var accs=ls('accounts',{});
+        if(accs[user]){err.textContent='Username sudah dipakai'; err.classList.add('show'); return;}
+        myProfile={name:name,avatar:av,color:col,photo:''}; _currUser=user;
+        accs[user]={password:pass,profile:myProfile};
+        lsw('accounts',accs); lsw('currentUser',myProfile); lsw('currentUsername',user); lsw('remember',true);
+        hide('authScreen'); startApp();
+      });
+  }
+  doIt();
 }
 function doLogout(){
   lsw('currentUser',null); lsw('remember',false);
+  if(supaDb&&myId){try{supaDb.from('presence').delete().eq('peer_id',myId).then(function(){});}catch(e){}}
   if(myPeer)try{myPeer.destroy();}catch(e){}
   if(discInt)clearInterval(discInt);
   location.reload();
@@ -966,6 +1023,10 @@ function saveProfile(){
   lsw('currentUser',myProfile);
   var accs=ls('accounts',{}); if(accs[_currUser]){accs[_currUser].profile=myProfile; lsw('accounts',accs);}
   updSbProf(); broadcastPresence(); showToast(T('tSav'));
+  // Sync profil ke Supabase
+  if(supaDb&&_currUser){
+    supaDb.from('accounts').update({name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||''}).eq('username',_currUser).then(function(){});
+  }
 }
 /* ── EASTER EGG ── */
 function toggleEgg(){
@@ -989,7 +1050,7 @@ function startApp(){
   chatMsgs=ls(uk('chatHistory'),{});
   groups=ls(uk('groups'),{});
   knownUsers=ls(uk('knownUsers'),{});
-  loadPrivacy(); updInbox(); initMap(); initPeer(); setTimeout(initMQTT,1500);
+  loadPrivacy(); updInbox(); initMap(); initPeer(); setTimeout(initMQTT,1500); setTimeout(supaPubSelf,3000);
 }
 /* ── MAP — OpenLayers ── */
 var olPopupOverlay=null,olPopupEl=null;
@@ -1028,6 +1089,7 @@ function initMap(){
     broadcastPresence();
     if(_gunReady)gunPubSelf();
     if(_mqttReady)mqttPubSelf();
+    if(_supaReady)supaPubSelf();
   },null,{enableHighAccuracy:true});
 }
 function mkMarkerEl(color,av,online,sz){
@@ -1223,6 +1285,61 @@ function mqttPubSelf(){
     }),{retain:true,qos:0});
   }catch(e){}
 }
+/* ── SUPABASE ── */
+function initSupabase(){
+  if(typeof supabase==='undefined'){setTimeout(initSupabase,600);return;}
+  if(supaDb)return;
+  supaDb=supabase.createClient(SUPA_URL,SUPA_KEY);
+  _supaReady=true;
+  // Load user dari Supabase ke localStorage sebagai cache
+  if(_currUser){
+    supaDb.from('accounts').select('*').eq('username',_currUser).single().then(function(r){
+      if(r.data){
+        var d=r.data;
+        myProfile={name:d.name,avatar:d.avatar,color:d.color,photo:d.photo||''};
+        lsw('currentUser',myProfile);
+        updSbProf();
+      }
+    });
+  }
+  supaSubscribe();
+}
+function supaPubSelf(){
+  if(!supaDb||!myId||!_currUser)return;
+  if(!privacy.map){
+    supaDb.from('presence').upsert({peer_id:myId,username:_currUser,name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:0,lng:0,updated_at:new Date().toISOString()},{onConflict:'peer_id'}).then(function(){});
+    return;
+  }
+  supaDb.from('presence').upsert({
+    peer_id:myId,username:_currUser,name:myProfile.name,avatar:myProfile.avatar,
+    color:myProfile.color,photo:myProfile.photo||'',
+    lat:myLat||0,lng:myLng||0,updated_at:new Date().toISOString()
+  },{onConflict:'peer_id'}).then(function(){});
+}
+function supaSubscribe(){
+  if(!supaDb)return;
+  // Realtime — user baru/update langsung muncul
+  supaDb.channel('presence-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'presence'},function(payload){
+      var d=payload.new||payload.old; if(!d||d.peer_id===myId)return;
+      if(payload.eventType==='DELETE'||!d.lat)return;
+      var stale=!d.updated_at||(Date.now()-new Date(d.updated_at).getTime()>180000);
+      if(stale)return;
+      onGunPeer({id:d.peer_id,name:d.name,avatar:d.avatar,color:d.color,photo:d.photo||'',lat:d.lat,lng:d.lng,ts:Date.now()},d.peer_id);
+    })
+    .subscribe();
+  // Load semua user aktif (< 3 menit)
+  var since=new Date(Date.now()-180000).toISOString();
+  supaDb.from('presence').select('*').gte('updated_at',since).then(function(r){
+    if(!r.data)return;
+    r.data.forEach(function(d){
+      if(d.peer_id!==myId&&d.lat&&d.lng)
+        onGunPeer({id:d.peer_id,name:d.name,avatar:d.avatar,color:d.color,photo:d.photo||'',lat:d.lat,lng:d.lng,ts:Date.now()},d.peer_id);
+    });
+  });
+  // Republish tiap 90 detik
+  setInterval(function(){if(myId&&_supaReady)supaPubSelf();},90000);
+}
 function gunPubSelf(){
   if(!_gunSelf||!myId||!_gunReady)return;
   if(!privacy.map){
@@ -1316,6 +1433,7 @@ function broadcastPresence(){
   broadcast({type:'presence',name:myProfile.name,avatar:myProfile.avatar,color:myProfile.color,photo:myProfile.photo||'',lat:myLat,lng:myLng});
   if(_gunReady)gunPubSelf();
   if(_mqttReady)mqttPubSelf();
+  if(_supaReady)supaPubSelf();
   updRadarTxt();
 }
 function handleMsg(from,d){
@@ -1436,6 +1554,7 @@ function renderChat(){
     '<button class="chat-menu-btn" onclick="togMenu()">⋯</button>'+
     '<div class="chat-menu hide" id="chatMenu">'+
     '<button class="cm-item" onclick="clrChat();closeMenu()">'+T('clrChat')+'</button>'+
+    '<button class="cm-item danger" onclick="delContact();closeMenu()">🗑️ Hapus Kontak</button>'+
     '<button class="cm-item danger" onclick="closeChat();closeMenu()">'+T('clsChat')+'</button>'+
     '</div></div>'+
     '<div class="reply-bar" id="replyBar"><div class="reply-bar-tx" id="replyTx"></div><button class="reply-bar-x" onclick="cancelReply()">✕</button></div>'+
@@ -1554,6 +1673,14 @@ function onType(){var rb=$('rbG'); if(rb)rb.classList.toggle('on',($('msgIn').va
 function togMenu(){var m=$('chatMenu'); if(m)m.classList.toggle('hide');}
 function closeMenu(){var m=$('chatMenu'); if(m)m.classList.add('hide');}
 function clrChat(){var pid=activeChatType==='public'?'__pub__':activePid; if(pid){chatMsgs[pid]=[]; saveChatHistory(); renderMsgs();}}
+function delContact(){
+  var uid=activePid; if(!uid||activeChatType!=='dm')return;
+  delete chatMsgs[uid]; saveChatHistory();
+  delete knownUsers[uid]; lsw(uk('knownUsers'),knownUsers);
+  if(conns[uid]){try{conns[uid].close();}catch(e){} delete conns[uid];}
+  if(userMarkers[uid]&&leafMap){try{leafMap.removeOverlay(userMarkers[uid]);}catch(e){} delete userMarkers[uid];}
+  closeMenu(); closeChat(); updInbox(); showToast('🗑️ Kontak dihapus');
+}
 function closeChat(){activePid=null; activeChatType='dm'; $('chatContent').innerHTML='<div class="no-chat"><div class="no-chat-icon">💬</div><div>'+T('noChatTxt')+'</div></div>';}
 function setReply(t){replyTo=t; var b=$('replyBar'),x=$('replyTx'); if(b&&x){x.textContent=t; b.classList.add('show');}}
 function cancelReply(){replyTo=null; var b=$('replyBar'); if(b)b.classList.remove('show');}
