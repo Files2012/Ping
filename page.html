@@ -1,1 +1,229 @@
-kami akan segera kembali dengan hal yang luar biasa 🙏💔🗿
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping.</title>
+<link rel="icon" type="image/png" href="picture.png">
+<link rel="apple-touch-icon" href="picture.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css"/>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="loader"><div class="ld-logo">Ping<span>.</span></div><div class="ld-spin"></div><div class="ld-txt" id="ldTxt">Loading...</div></div>
+<div id="authScreen" class="hide">
+  <div class="auth-card">
+    <div class="auth-banner"><div class="auth-brand">Ping<span class="auth-brand-dot">.</span></div><div class="auth-sub" id="authSub">P2P Chat · Live Map · No Phone Number</div></div>
+    <div class="auth-tabs">
+      <button class="atab on" data-tab="login" onclick="swTab('login')" id="tabLogin">Masuk</button>
+      <button class="atab" data-tab="reg" onclick="swTab('reg')" id="tabReg">Daftar</button>
+    </div>
+    <div class="auth-form" id="fLogin">
+      <label class="af-lbl" id="lUsr">Username</label><input class="af-in" id="lgU" placeholder="Username" autocomplete="username">
+      <label class="af-lbl" id="lPwd">Password</label><input class="af-in" id="lgP" type="password" placeholder="Password" autocomplete="current-password">
+      <div class="rem-row" onclick="document.getElementById('remMe').click()">
+        <input type="checkbox" id="remMe" checked>
+        <div class="rem-tx"><div class="rem-title" id="remT">Ingat Saya</div><div class="rem-sub" id="remS">Tetap login</div></div>
+      </div>
+      <div class="af-err" id="lgErr"></div>
+      <button class="af-btn" onclick="doLogin()" id="btnLgn">Masuk →</button>
+      <div class="af-switch" id="swReg">Belum punya akun? <span onclick="swTab('reg')" id="toReg">Daftar</span></div>
+    </div>
+    <div class="auth-form hide" id="fReg">
+      <label class="af-lbl" id="lAv">Pilih Avatar</label><div class="av-row" id="regAvs"></div>
+      <label class="af-lbl" id="lNm">Nama Tampilan</label><input class="af-in" id="rgN" placeholder="Nama kamu" autocomplete="off">
+      <label class="af-lbl" id="lUsr2">Username</label><input class="af-in" id="rgU" placeholder="Username" autocomplete="username">
+      <label class="af-lbl" id="lPwd2">Password</label><input class="af-in" id="rgP" type="password" placeholder="Min 4 karakter" autocomplete="new-password">
+      <div class="af-err" id="rgErr"></div>
+      <button class="af-btn" onclick="doRegister()" id="btnReg">Buat Akun →</button>
+      <div class="af-switch" id="swLgn">Sudah punya akun? <span onclick="swTab('login')" id="toLgn">Masuk</span></div>
+    </div>
+    <div class="auth-back">← <a href="index.html" id="bkHome">Halaman utama</a></div>
+  </div>
+</div>
+<div class="app hide" id="appMain">
+  <div class="sb-ov" id="sbOv" onclick="closeSb()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head"><div class="sb-logo">Ping<span>.</span></div><button class="sb-x" onclick="closeSb()">✕</button></div>
+    <div class="sb-profile">
+      <div class="sb-pav" id="sbPav">😎</div>
+      <div style="flex:1;min-width:0"><div class="sb-pname" id="sbPname">User</div><div class="sb-pstat" id="sbPstat">Online</div></div>
+      <button class="sb-logout" onclick="doLogout()" id="btnOut">↩ Keluar</button>
+    </div>
+    <div class="sb-tabs">
+      <button class="stab on" data-p="inbox" onclick="swPanel('inbox')" id="tChat">💬 Chat</button>
+      <button class="stab" data-p="settings" onclick="swPanel('settings')" id="tSet">⚙ Settings</button>
+    </div>
+    <div class="sb-panels">
+      <div class="sp on" id="pInbox">
+        <div class="inbox-wrap">
+          <div class="inbox-list" id="inboxList">
+            <div class="ib-empty" id="ibEmpty"><div class="ib-empty-icon">💬</div><div id="ibTxt">Belum ada chat</div><div style="font-size:10px;color:var(--txd)" id="ibSub">Tap user di peta untuk chat</div></div>
+          </div>
+          <div class="ib-btns">
+            <button class="pub-btn" onclick="openPub()" id="btnPub">🌐 Public Room</button>
+            <button class="grp-btn" onclick="showCreateGroup()" id="btnGrp">🕸️ Buat Grup</button>
+          </div>
+        </div>
+      </div>
+      <div class="sp" id="pSettings">
+        <div class="sl" id="setMain">
+          <div class="s-sec"><div class="s-lbl" id="lApp">Tampilan</div>
+            <button class="srow" onclick="openSub('subTheme')"><div class="sr-ic" style="background:var(--adim)">🎨</div><div class="sr-tx"><div class="sr-ti" id="sThm">Tema</div><div class="sr-su" id="curThm">Dark</div></div><div class="sr-ar">›</div></button>
+            <button class="srow" onclick="openSub('subLang')"><div class="sr-ic" style="background:rgba(30,144,255,.15)">🌐</div><div class="sr-tx"><div class="sr-ti" id="sLng">Bahasa</div><div class="sr-su" id="curLng">Indonesia</div></div><div class="sr-ar">›</div></button>
+          </div>
+          <div class="s-sec"><div class="s-lbl" id="lAcc">Akun</div>
+            <button class="srow" onclick="openSub('subProfile')"><div class="sr-ic" style="background:rgba(61,220,132,.15)">👤</div><div class="sr-tx"><div class="sr-ti" id="sProf">Profil</div><div class="sr-su" id="profPrev">—</div></div><div class="sr-ar">›</div></button>
+          </div>
+          <div class="s-sec"><div class="s-lbl" id="lConn">Koneksi</div>
+            <button class="srow" onclick="showConnModal()"><div class="sr-ic" style="background:rgba(255,122,26,.15)">🔗</div><div class="sr-tx"><div class="sr-ti" id="sConn">Hubungkan Teman</div><div class="sr-su" id="sConnS">Masukkan atau bagikan ID</div></div><div class="sr-ar">›</div></button>
+          </div>
+          <div class="s-sec"><div class="s-lbl" id="lPriv">Privasi</div>
+            <button class="srow" onclick="openSub('subPrivacy')"><div class="sr-ic" style="background:rgba(255,60,100,.15)">🔒</div><div class="sr-tx"><div class="sr-ti" id="sPriv">Privasi</div><div class="sr-su" id="sPrivS">Kelola izin</div></div><div class="sr-ar">›</div></button>
+          </div>
+          <div class="s-sec"><div class="s-lbl" id="lInfo">Info</div>
+            <button class="srow" onclick="openSub('subAbout')"><div class="sr-ic" style="background:rgba(100,160,255,.15)">ℹ️</div><div class="sr-tx"><div class="sr-ti" id="sAbt">Tentang</div><div class="sr-su">Ping v3.1</div></div><div class="sr-ar">›</div></button>
+          </div>
+        </div>
+        <div class="sub" id="subTheme">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkThm">Kembali</span></button>
+          <div style="padding:4px 8px 3px;font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.6px;font-weight:600" id="chThm">Pilih Tema</div>
+          <div class="tg">
+            <div class="tsw sel" style="background:#1E1E1E" data-t="dark" onclick="setTheme('dark',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#141414)"></div><div class="tsw-n" style="color:#fff">Dark</div><div class="tsw-s">Default</div></div>
+            <div class="tsw" style="background:#E8E8E8" data-t="light" onclick="setTheme('light',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#fff)"></div><div class="tsw-n" style="color:#111">Light</div><div class="tsw-s" style="color:#666">Terang</div></div>
+            <div class="tsw" style="background:#000" data-t="amoled" onclick="setTheme('amoled',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#FF7A1A,#000)"></div><div class="tsw-n" style="color:#fff">AMOLED</div><div class="tsw-s">Hitam</div></div>
+            <div class="tsw" style="background:#160F2A" data-t="midnight" onclick="setTheme('midnight',this)"><div class="tsw-c" style="background:linear-gradient(135deg,#C850FF,#0D0A1A)"></div><div class="tsw-n" style="color:#fff">Midnight</div><div class="tsw-s">Ungu</div></div>
+          </div>
+        </div>
+        <div class="sub" id="subLang">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkLng">Kembali</span></button>
+          <div style="padding:4px 8px 3px;font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.6px;font-weight:600" id="chLng">Pilih Bahasa</div>
+          <div class="lang-row">
+            <div class="lang-opt sel" id="loId" onclick="setLang('id',this)"><div class="lang-flag">🇮🇩</div><div class="lang-name">Indonesia</div><div class="lang-sub">Bahasa Indonesia</div></div>
+            <div class="lang-opt" id="loEn" onclick="setLang('en',this)"><div class="lang-flag">🇺🇸</div><div class="lang-name">English</div><div class="lang-sub">English (US)</div></div>
+          </div>
+        </div>
+        <div class="sub" id="subProfile">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkPrf">Kembali</span></button>
+          <div class="pe">
+            <div class="prof-photo-wrap">
+              <div class="prof-photo-ring" id="profPhotoRing" onclick="triggerPhotoUpload()" title="Tap untuk ganti foto">
+                <span id="profPhotoEmoji">😎</span>
+                <div class="ph-overlay">📷</div>
+              </div>
+              <div style="font-size:10px;color:var(--txd)" id="photoHint">Tap foto untuk upload</div>
+              <input type="file" id="photoFileIn" accept="image/*" style="display:none" onchange="onPhotoFile(this)">
+            </div>
+            <div><div class="fi-lbl" id="lPAv">Emoji Avatar (jika tidak ada foto)</div><div class="av-pick" id="profAvs"></div></div>
+            <div><div class="fi-lbl" id="lPNm">Nama</div><input class="fi" id="profName" placeholder="Nama kamu..."></div>
+            <button class="save-btn" onclick="saveProfile()" id="btnSav">Simpan</button>
+          </div>
+        </div>
+        <div class="sub" id="subAbout">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkAbt">Kembali</span></button>
+          <div class="ab">
+            <div class="ab-logo-wrap" id="abWrap" onclick="toggleEgg()"><span class="ab-logo-tx">Ping</span><span class="ab-logo-dt" id="abDt">.</span></div>
+            <div class="ab-hint"><span class="ab-hint-dot"></span><span id="abHint">Tap logo untuk surprise 🎵</span></div>
+            <div class="ab-bars" id="abBars"><div class="ab-b"></div><div class="ab-b"></div><div class="ab-b"></div><div class="ab-b"></div><div class="ab-b"></div></div>
+            <div class="ab-ver">v3.1 · 2025 · Gun.js worldwide discovery</div>
+            <div class="ab-row"><span>Engine</span><span class="ab-val">PeerJS WebRTC</span></div>
+            <div class="ab-row"><span>Discovery</span><span class="ab-val">Gun.js (Global)</span></div>
+            <div class="ab-row"><span>Map</span><span class="ab-val">OpenLayers + CartoDB</span></div>
+            <div class="ab-row"><span>Server Chat</span><span class="ab-val">None ✓</span></div>
+          </div>
+        </div>
+        <!-- Privacy sub -->
+        <div class="sub" id="subPrivacy">
+          <button class="back-btn" onclick="closeSub()">‹ <span id="bkPriv">Kembali</span></button>
+          <div style="padding:4px 8px 3px;font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.6px;font-weight:600" id="privTitle">Pengaturan Privasi</div>
+          <div style="padding:6px 8px 4px">
+            <div class="priv-row">
+              <div class="priv-info">
+                <div class="priv-title" id="privMapTitle">Tampil di Peta</div>
+                <div class="priv-sub" id="privMapSub">Orang lain bisa melihat profilmu di peta</div>
+              </div>
+              <button class="tog on" id="togMap" onclick="togglePriv('map',this)"></button>
+            </div>
+            <div class="priv-row">
+              <div class="priv-info">
+                <div class="priv-title" id="privChatTitle">Terima Permintaan Chat</div>
+                <div class="priv-sub" id="privChatSub">Orang lain bisa memulai chat denganmu</div>
+              </div>
+              <button class="tog on" id="togChat" onclick="togglePriv('chat',this)"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="topbar">
+    <div class="logo" onclick="openSb()">Ping<span>.</span><span class="logo-hint"> ☰</span></div>
+    <div class="topbar-right">
+      <button class="status-dot" id="statusDot" onclick="toggleOnline()" title="Status"><span class="dot-inner"></span></button>
+      <div id="connBadge"></div>
+    </div>
+  </div>
+  <div class="main" id="mainArea">
+    <div class="map-sec" id="mapSec"><div id="map"></div>
+      <div class="radar-ring" id="radarRing"></div>
+      <div class="radar-ov" id="radarOv" style="display:none"><div class="radar-dot"></div><span id="radarTxt">Menghubungkan...</span></div></div>
+    <div class="resize-handle" id="resizeH"><span></span></div>
+    <div class="chat-sec" id="chatSec">
+      <div id="chatContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
+        <div class="no-chat"><div class="no-chat-icon">💬</div><div id="noChatTxt">Pilih user untuk mulai chat</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<!-- CONNECT MODAL -->
+<div class="modal-ov hide" id="connModal" onclick="if(event.target===this)closeConnModal()">
+  <div class="modal-card">
+    <button class="modal-x" onclick="closeConnModal()">✕</button>
+    <div class="modal-title">Ping<span style="color:var(--a)">.</span></div>
+    <div class="modal-sub" id="connSub">Bagikan link atau masukkan ID teman.</div>
+    <!-- Share link section -->
+    <div style="font-size:10px;color:var(--txd);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">🔗 Bagikan ke Teman</div>
+    <div style="display:flex;gap:7px;margin-bottom:10px;">
+      <button class="af-btn" style="margin-bottom:0;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;font-size:12px" onclick="shareMyLink()">📤 Share Link</button>
+      <button class="af-btn" style="margin-bottom:0;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;font-size:12px;background:var(--bg3);color:var(--tx);box-shadow:none;" onclick="showQR()">📷 QR Code</button>
+    </div>
+    <!-- QR container -->
+    <div id="qrWrap" style="display:none;text-align:center;margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:12px;">
+      <div id="qrCanvas" style="display:inline-block;padding:8px;background:#fff;border-radius:8px;"></div>
+      <div style="font-size:10px;color:var(--txd);margin-top:6px">Scan QR ini dengan HP teman</div>
+    </div>
+    <div style="height:1px;background:var(--bd);margin-bottom:10px;"></div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lMyId">ID Kamu</div>
+    <div class="id-box"><span class="idt" id="myIdDisp">...</span><button class="cpbtn" onclick="cpId()" id="btnCp">Salin</button></div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lFrId">Atau Masukkan ID Teman</div>
+    <input class="af-in" id="connIn" placeholder="Tempel ID teman..." style="margin-bottom:11px">
+    <button class="af-btn" onclick="doConnect()" id="btnConn">Hubungkan →</button>
+    <button class="af-btn" style="background:var(--bg3);color:var(--txd);box-shadow:none;margin-bottom:0" onclick="closeConnModal()" id="btnClose2">Tutup</button>
+  </div>
+</div>
+<!-- CREATE GROUP MODAL -->
+<div class="modal-ov hide" id="grpModal" onclick="if(event.target===this)closeGrpModal()">
+  <div class="modal-card">
+    <button class="modal-x" onclick="closeGrpModal()">✕</button>
+    <div class="modal-title" id="grpMT">Buat Grup</div>
+    <div class="modal-sub" id="grpMS">Pilih anggota, ikon, dan nama grup</div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px" id="lSelM">Pilih Anggota</div>
+    <div class="peer-list" id="peerList"><div style="font-size:12px;color:var(--txd);text-align:center;padding:14px" id="noPeers">Belum ada teman terhubung.</div></div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px" id="lGIcon">Ikon Grup</div>
+    <div class="icon-row" id="iconRow"></div>
+    <div style="font-size:10px;color:var(--txd);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px" id="lGName">Nama Grup</div>
+    <input class="af-in" id="grpNameIn" placeholder="Nama grup..." style="margin-bottom:8px">
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeGrpModal()" id="btnGCancel">Batal</button>
+      <button class="modal-btn primary" onclick="createGroupDo()" id="btnGCreate">🕸️ Buat</button>
+    </div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox"><button class="lightbox-x" onclick="closeLb()">✕</button><img id="lbImg" src="" style="display:none"><video id="lbVid" controls style="display:none"></video></div>
+
+<script src="src/main.js"></script>
+</body>
+</html>
