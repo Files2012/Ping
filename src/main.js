@@ -10,7 +10,7 @@ const USERS_KEY   = 'ping_users_v1';
 const PRIV_KEY    = 'ping_priv_v1';
 const CHAT_KEY    = 'ping_chats_v1';
 
-const AVATARS = ['😎','🐧','🦊','🐸','🤖','👾','🧠','🦁','🐼','🐙','🐯','🦄','🦋','🐬','🌚'];
+const AVATARS = ['😎','🐧','🦊','🐸','🤖','👾','🧠','🦁','🦋','🐬','🌚','😜'];
 const GROUP_ICONS = ['🕸️','🔥','⚡','🌍','🎮','🎵','💎','🛸','🌀','🏴'];
 
 const GUN_PEERS = [
