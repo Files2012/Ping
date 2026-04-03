@@ -755,6 +755,7 @@ function handleConn(conn){
   }
   if(conn.open)afterOpen(); else conn.on('open',afterOpen);
   conn.on('data',function(raw){var d=typeof raw==='string'?JSON.parse(raw):raw; handleMsg(conn.peer,d);});
+  PingNotif.show({ from: data.name, text: data.text, chatId: conn.peer });
   conn.on('close',function(){delete conns[conn.peer]; if(userMarkers[conn.peer])updMarker(conn.peer,knownUsers[conn.peer]||{}); updInbox(); updSbProf(); if(activePid===conn.peer)updChatHd();});
   conn.on('error',function(){delete conns[conn.peer];});
 }
